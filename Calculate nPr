@@ -1,0 +1,24 @@
+import java.util.Scanner;
+
+public class Main {
+    static long nPr(int n, int r) {
+        if (r < 0 || r > n) return 0;
+
+        long result = 1;
+
+        for (int i = 0; i < r; i++)
+            result *= (n - i);
+
+        return result;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int r = sc.nextInt();
+
+        System.out.println(nPr(n, r));
+        sc.close();
+    }
+}
