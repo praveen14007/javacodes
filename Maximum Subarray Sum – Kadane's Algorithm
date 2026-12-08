@@ -1,0 +1,27 @@
+import java.util.*;
+
+public class _109_KadaneAlgorithm {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+
+        if (n <= 0) {
+            System.out.println("Invalid array");
+            return;
+        }
+
+        long currentSum = sc.nextInt();
+        long maxSum = currentSum;
+
+        for (int i = 1; i < n; i++) {
+            long x = sc.nextInt();
+
+            currentSum = Math.max(x, currentSum + x);
+            maxSum = Math.max(maxSum, currentSum);
+        }
+
+        System.out.println(maxSum);
+        sc.close();
+    }
+}
