@@ -1,0 +1,30 @@
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        long n = sc.nextLong();
+
+        if (n < 0) {
+            System.out.println("Invalid Input");
+        } else {
+            long low = 0, high = Math.min(n, 3037000499L);
+            long answer = 0;
+
+            while (low <= high) {
+                long mid = low + (high - low) / 2;
+
+                if (mid <= n / Math.max(1, mid)) {
+                    answer = mid;
+                    low = mid + 1;
+                } else {
+                    high = mid - 1;
+                }
+            }
+
+            System.out.println(answer);
+        }
+
+        sc.close();
+    }
+}
