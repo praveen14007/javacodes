@@ -1,0 +1,18 @@
+import java.util.*;
+
+public class _128_StringToInteger {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        String str = sc.nextLine().trim();
+
+        try {
+            int number = Integer.parseInt(str);
+            System.out.println(number);
+        } catch (NumberFormatException e) {
+            System.out.println("Invalid Integer");
+        }
+
+        sc.close();
+    }
+}
