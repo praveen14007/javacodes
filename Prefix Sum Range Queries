@@ -1,0 +1,29 @@
+import java.util.*;
+
+public class _110_PrefixSumQueries {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        long[] prefix = new long[n + 1];
+
+        for (int i = 0; i < n; i++) {
+            prefix[i + 1] = prefix[i] + sc.nextInt();
+        }
+
+        int q = sc.nextInt();
+
+        while (q-- > 0) {
+            int left = sc.nextInt();
+            int right = sc.nextInt();
+
+            if (left < 0 || right >= n || left > right) {
+                System.out.println("Invalid range");
+            } else {
+                System.out.println(prefix[right + 1] - prefix[left]);
+            }
+        }
+
+        sc.close();
+    }
+}
