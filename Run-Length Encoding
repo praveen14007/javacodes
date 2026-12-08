@@ -1,0 +1,27 @@
+import java.util.*;
+
+public class _127_RunLengthEncoding {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        String str = sc.nextLine();
+        StringBuilder result = new StringBuilder();
+
+        int i = 0;
+
+        while (i < str.length()) {
+            char current = str.charAt(i);
+            int count = 0;
+
+            while (i < str.length() && str.charAt(i) == current) {
+                count++;
+                i++;
+            }
+
+            result.append(current).append(count);
+        }
+
+        System.out.println(result);
+        sc.close();
+    }
+}
