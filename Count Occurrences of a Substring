@@ -1,0 +1,26 @@
+import java.util.*;
+
+public class _129_SubstringOccurrences {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        String str = sc.nextLine();
+        String sub = sc.nextLine();
+
+        if (sub.isEmpty()) {
+            System.out.println(0);
+            return;
+        }
+
+        int count = 0;
+        int index = 0;
+
+        while ((index = str.indexOf(sub, index)) != -1) {
+            count++;
+            index++;
+        }
+
+        System.out.println(count);
+        sc.close();
+    }
+}
