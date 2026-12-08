@@ -1,0 +1,21 @@
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        long n = sc.nextLong();
+
+        long square = n * n;
+        long temp = n;
+        long divisor = 1;
+
+        do {
+            divisor *= 10;
+            temp /= 10;
+        } while (temp > 0);
+
+        System.out.println(square % divisor == n
+                ? "Automorphic Number" : "Not Automorphic");
+        sc.close();
+    }
+}
