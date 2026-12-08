@@ -1,0 +1,30 @@
+import java.util.Scanner;
+
+public class Main {
+    static int sumSquares(int n) {
+        int sum = 0;
+
+        while (n > 0) {
+            int digit = n % 10;
+            sum += digit * digit;
+            n /= 10;
+        }
+
+        return sum;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+
+        int slow = n, fast = n;
+
+        do {
+            slow = sumSquares(slow);
+            fast = sumSquares(sumSquares(fast));
+        } while (slow != fast);
+
+        System.out.println(slow == 1 ? "Happy Number" : "Not Happy");
+        sc.close();
+    }
+}
