@@ -1,0 +1,38 @@
+import java.util.*;
+
+public class _105_PairWithGivenSum {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            arr[i] = sc.nextInt();
+        }
+
+        int target = sc.nextInt();
+        Set<Integer> seen = new HashSet<>();
+        boolean found = false;
+
+        for (int x : arr) {
+            long complement = (long) target - x;
+
+            if (complement >= Integer.MIN_VALUE &&
+                complement <= Integer.MAX_VALUE &&
+                seen.contains((int) complement)) {
+                System.out.println((int) complement + " " + x);
+                found = true;
+                break;
+            }
+
+            seen.add(x);
+        }
+
+        if (!found) {
+            System.out.println(-1);
+        }
+
+        sc.close();
+    }
+}
