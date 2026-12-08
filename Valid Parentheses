@@ -1,0 +1,38 @@
+import java.util.*;
+
+public class _126_ValidParentheses {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        String str = sc.nextLine();
+
+        Deque<Character> stack = new ArrayDeque<>();
+        boolean valid = true;
+
+        for (char ch : str.toCharArray()) {
+            if (ch == '(' || ch == '{' || ch == '[') {
+                stack.push(ch);
+            } else if (ch == ')' || ch == '}' || ch == ']') {
+
+                if (stack.isEmpty()) {
+                    valid = false;
+                    break;
+                }
+
+                char top = stack.pop();
+
+                if ((ch == ')' && top != '(') ||
+                    (ch == '}' && top != '{') ||
+                    (ch == ']' && top != '[')) {
+                    valid = false;
+                    break;
+                }
+            }
+        }
+
+        valid = valid && stack.isEmpty();
+
+        System.out.println(valid ? "Valid" : "Invalid");
+        sc.close();
+    }
+}
