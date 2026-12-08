@@ -1,0 +1,18 @@
+import java.util.Scanner;
+
+public class Main {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        long n = Math.abs(sc.nextLong());
+
+        int min = 9;
+
+        do {
+            min = Math.min(min, (int)(n % 10));
+            n /= 10;
+        } while (n > 0);
+
+        System.out.println(min);
+        sc.close();
+    }
+}
