@@ -1,0 +1,17 @@
+import java.util.*;
+
+public class _120_StringRotation {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        String a = sc.nextLine();
+        String b = sc.nextLine();
+
+        boolean result = a.length() == b.length()
+                && (a + a).contains(b);
+
+        System.out.println(result ? "Rotation" : "Not Rotation");
+
+        sc.close();
+    }
+}
