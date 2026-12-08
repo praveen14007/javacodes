@@ -1,0 +1,31 @@
+import java.util.*;
+
+public class _116_FirstNonRepeating {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        String str = sc.nextLine();
+
+        Map<Character, Integer> freq = new LinkedHashMap<>();
+
+        for (char ch : str.toCharArray()) {
+            freq.put(ch, freq.getOrDefault(ch, 0) + 1);
+        }
+
+        boolean found = false;
+
+        for (Map.Entry<Character, Integer> entry : freq.entrySet()) {
+            if (entry.getValue() == 1) {
+                System.out.println(entry.getKey());
+                found = true;
+                break;
+            }
+        }
+
+        if (!found) {
+            System.out.println(-1);
+        }
+
+        sc.close();
+    }
+}
