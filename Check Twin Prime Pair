@@ -1,0 +1,27 @@
+import java.util.Scanner;
+
+public class Main {
+    static boolean isPrime(int n) {
+        if (n < 2) return false;
+
+        for (int i = 2; i <= n / i; i++) {
+            if (n % i == 0) return false;
+        }
+
+        return true;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int a = sc.nextInt();
+        int b = sc.nextInt();
+
+        if (Math.abs(a - b) == 2 && isPrime(a) && isPrime(b))
+            System.out.println("Twin Primes");
+        else
+            System.out.println("Not Twin Primes");
+
+        sc.close();
+    }
+}
