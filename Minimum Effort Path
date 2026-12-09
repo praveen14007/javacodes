@@ -1,0 +1,72 @@
+import java.util.*;
+
+public class _320_MinimumEffortPath {
+    static class State implements Comparable<State> {
+        int r, c, effort;
+
+        State(int r, int c, int e) {
+            this.r = r;
+            this.c = c;
+            effort = e;
+        }
+
+        public int compareTo(State s) {
+            return Integer.compare(effort, s.effort);
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int m = sc.nextInt();
+        int n = sc.nextInt();
+
+        int[][] h = new int[m][n];
+
+        for (int i = 0; i < m; i++)
+            for (int j = 0; j < n; j++)
+                h[i][j] = sc.nextInt();
+
+        int[][] dist = new int[m][n];
+
+        for (int[] row : dist)
+            Arrays.fill(row, Integer.MAX_VALUE);
+
+        int[][] dir = {{1,0},{-1,0},{0,1},{0,-1}};
+
+        PriorityQueue<State> pq = new PriorityQueue<>();
+
+        dist[0][0] = 0;
+        pq.offer(new State(0, 0, 0));
+
+        while (!pq.isEmpty()) {
+            State cur = pq.poll();
+
+            if (cur.effort != dist[cur.r][cur.c])
+                continue;
+
+            if (cur.r == m - 1 && cur.c == n - 1)
+                break;
+
+            for (int[] d : dir) {
+                int r = cur.r + d[0];
+                int c = cur.c + d[1];
+
+                if (r >= 0 && c >= 0 && r < m && c < n) {
+                    int effort = Math.max(
+                            cur.effort,
+                            Math.abs(h[r][c] - h[cur.r][cur.c])
+                    );
+
+                    if (effort < dist[r][c]) {
+                        dist[r][c] = effort;
+                        pq.offer(new State(r, c, effort));
+                    }
+                }
+            }
+        }
+
+        System.out.println(dist[m - 1][n - 1]);
+        sc.close();
+    }
+}
