@@ -1,0 +1,44 @@
+import java.util.*;
+
+public class _158_LCMMultipleNumbers {
+    static long gcd(long a, long b) {
+        while (b != 0) {
+            long temp = b;
+            b = a % b;
+            a = temp;
+        }
+
+        return a;
+    }
+
+    static long lcm(long a, long b) {
+        if (a == 0 || b == 0)
+            return 0;
+
+        a = Math.abs(a);
+        b = Math.abs(b);
+
+        return Math.multiplyExact(a / gcd(a, b), b);
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+
+        long result = 1;
+
+        try {
+            for (int i = 0; i < n; i++) {
+                long x = sc.nextLong();
+                result = lcm(result, x);
+            }
+
+            System.out.println(result);
+        } catch (ArithmeticException e) {
+            System.out.println("Result exceeds long range");
+        }
+
+        sc.close();
+    }
+}
