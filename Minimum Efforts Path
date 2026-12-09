@@ -1,0 +1,55 @@
+import java.util.*;
+
+public class MinimumEffortPath {
+    static int[][] directions = {
+        {1, 0}, {-1, 0}, {0, 1}, {0, -1}
+    };
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int r = sc.nextInt(), c = sc.nextInt();
+        int[][] h = new int[r][c];
+
+        for (int i = 0; i < r; i++)
+            for (int j = 0; j < c; j++)
+                h[i][j] = sc.nextInt();
+
+        int[][] dist = new int[r][c];
+        for (int[] row : dist)
+            Arrays.fill(row, Integer.MAX_VALUE);
+
+        PriorityQueue<int[]> pq =
+            new PriorityQueue<>(Comparator.comparingInt(a -> a[0]));
+
+        dist[0][0] = 0;
+        pq.add(new int[]{0, 0, 0});
+
+        while (!pq.isEmpty()) {
+            int[] cur = pq.poll();
+            int effort = cur[0], x = cur[1], y = cur[2];
+
+            if (effort != dist[x][y]) continue;
+
+            if (x == r - 1 && y == c - 1) {
+                System.out.println(effort);
+                return;
+            }
+
+            for (int[] d : directions) {
+                int nx = x + d[0], ny = y + d[1];
+
+                if (nx >= 0 && nx < r && ny >= 0 && ny < c) {
+                    int newEffort = Math.max(
+                        effort, Math.abs(h[x][y] - h[nx][ny])
+                    );
+
+                    if (newEffort < dist[nx][ny]) {
+                        dist[nx][ny] = newEffort;
+                        pq.add(new int[]{newEffort, nx, ny});
+                    }
+                }
+            }
+        }
+    }
+}
