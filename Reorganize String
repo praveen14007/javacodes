@@ -1,0 +1,52 @@
+import java.util.*;
+
+public class _304_ReorganizeString {
+    static class Pair {
+        char ch;
+        int count;
+
+        Pair(char ch, int count) {
+            this.ch = ch;
+            this.count = count;
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        String s = sc.next();
+        int[] freq = new int[26];
+
+        for (char c : s.toCharArray())
+            freq[c - 'a']++;
+
+        PriorityQueue<Pair> pq = new PriorityQueue<>(
+                (a, b) -> Integer.compare(b.count, a.count)
+        );
+
+        for (int i = 0; i < 26; i++) {
+            if (freq[i] > 0)
+                pq.offer(new Pair((char) ('a' + i), freq[i]));
+        }
+
+        StringBuilder result = new StringBuilder();
+        Pair previous = null;
+
+        while (!pq.isEmpty()) {
+            Pair current = pq.poll();
+
+            result.append(current.ch);
+            current.count--;
+
+            if (previous != null && previous.count > 0)
+                pq.offer(previous);
+
+            previous = current;
+        }
+
+        System.out.println(result.length() == s.length()
+                ? result : "Not Possible");
+
+        sc.close();
+    }
+}
