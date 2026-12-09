@@ -1,0 +1,55 @@
+import java.util.*;
+
+public class _314_FenwickTree {
+    static int[] bit;
+    static int n;
+
+    static void update(int index, int value) {
+        while (index <= n) {
+            bit[index] += value;
+            index += index & -index;
+        }
+    }
+
+    static int query(int index) {
+        int sum = 0;
+
+        while (index > 0) {
+            sum += bit[index];
+            index -= index & -index;
+        }
+
+        return sum;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        n = sc.nextInt();
+        bit = new int[n + 1];
+
+        for (int i = 1; i <= n; i++)
+            update(i, sc.nextInt());
+
+        int q = sc.nextInt();
+
+        while (q-- > 0) {
+            int type = sc.nextInt();
+
+            if (type == 1) {
+                int index = sc.nextInt();
+                int value = sc.nextInt();
+                update(index, value);
+            } else {
+                int left = sc.nextInt();
+                int right = sc.nextInt();
+
+                System.out.println(
+                        query(right) - query(left - 1)
+                );
+            }
+        }
+
+        sc.close();
+    }
+}
