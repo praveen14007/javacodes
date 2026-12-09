@@ -1,0 +1,38 @@
+import java.util.*;
+
+public class OptimalGameStrategy {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+
+        long[] a = new long[n];
+        long[][] dp = new long[n][n];
+
+        for (int i = 0; i < n; i++) {
+            a[i] = sc.nextLong();
+            dp[i][i] = a[i];
+        }
+
+        for (int len = 2; len <= n; len++) {
+            for (int i = 0; i + len <= n; i++) {
+                int j = i + len - 1;
+
+                long pickLeft = a[i] +
+                    Math.min(
+                        i + 2 <= j ? dp[i + 2][j] : 0,
+                        i + 1 <= j - 1 ? dp[i + 1][j - 1] : 0
+                    );
+
+                long pickRight = a[j] +
+                    Math.min(
+                        i <= j - 2 ? dp[i][j - 2] : 0,
+                        i + 1 <= j - 1 ? dp[i + 1][j - 1] : 0
+                    );
+
+                dp[i][j] = Math.max(pickLeft, pickRight);
+            }
+        }
+
+        System.out.println(n == 0 ? 0 : dp[0][n - 1]);
+    }
+}
