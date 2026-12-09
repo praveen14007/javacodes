@@ -1,0 +1,61 @@
+import java.util.*;
+
+public class _333_GraphColoring {
+
+    static boolean safe(int node, int color,
+                        int[][] graph, int[] colors, int n) {
+
+        for (int i = 0; i < n; i++) {
+            if (graph[node][i] == 1 && colors[i] == color)
+                return false;
+        }
+
+        return true;
+    }
+
+    static boolean solve(int node, int n, int m,
+                         int[][] graph, int[] colors) {
+
+        if (node == n)
+            return true;
+
+        for (int c = 1; c <= m; c++) {
+            if (safe(node, c, graph, colors, n)) {
+                colors[node] = c;
+
+                if (solve(node + 1, n, m, graph, colors))
+                    return true;
+
+                colors[node] = 0;
+            }
+        }
+
+        return false;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int m = sc.nextInt();
+
+        int[][] graph = new int[n][n];
+
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
+                graph[i][j] = sc.nextInt();
+
+        int[] colors = new int[n];
+
+        if (solve(0, n, m, graph, colors)) {
+            System.out.println("Coloring Possible");
+
+            for (int c : colors)
+                System.out.print(c + " ");
+        } else {
+            System.out.println("Coloring Not Possible");
+        }
+
+        sc.close();
+    }
+}
