@@ -1,0 +1,70 @@
+import java.util.*;
+
+public class _316_CheapestFlights {
+    static class Flight {
+        int to, cost;
+
+        Flight(int to, int cost) {
+            this.to = to;
+            this.cost = cost;
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int m = sc.nextInt();
+
+        List<List<Flight>> graph = new ArrayList<>();
+
+        for (int i = 0; i < n; i++)
+            graph.add(new ArrayList<>());
+
+        for (int i = 0; i < m; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+            int w = sc.nextInt();
+
+            graph.get(u).add(new Flight(v, w));
+        }
+
+        int src = sc.nextInt();
+        int dst = sc.nextInt();
+        int k = sc.nextInt();
+
+        int[] dist = new int[n];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        dist[src] = 0;
+
+        Queue<int[]> q = new LinkedList<>();
+        q.offer(new int[]{src, 0});
+
+        int stops = 0;
+
+        while (!q.isEmpty() && stops <= k) {
+            int size = q.size();
+            int[] currentDist = dist.clone();
+
+            for (int i = 0; i < size; i++) {
+                int[] cur = q.poll();
+
+                for (Flight f : graph.get(cur[0])) {
+                    if (cur[1] + f.cost < currentDist[f.to]) {
+                        currentDist[f.to] = cur[1] + f.cost;
+                        q.offer(new int[]{f.to, currentDist[f.to]});
+                    }
+                }
+            }
+
+            dist = currentDist;
+            stops++;
+        }
+
+        System.out.println(
+                dist[dst] == Integer.MAX_VALUE ? -1 : dist[dst]
+        );
+
+        sc.close();
+    }
+}
