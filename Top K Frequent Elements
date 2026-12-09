@@ -1,0 +1,57 @@
+import java.util.*;
+
+public class _258_TopKFrequentElements {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+
+        HashMap<Integer, Integer> frequency = new HashMap<>();
+
+        for (int i = 0; i < n; i++) {
+            arr[i] = sc.nextInt();
+
+            frequency.put(
+                arr[i],
+                frequency.getOrDefault(arr[i], 0) + 1
+            );
+        }
+
+        int k = sc.nextInt();
+
+        if (k < 0 || k > frequency.size()) {
+            System.out.println("Invalid k");
+            sc.close();
+            return;
+        }
+
+        PriorityQueue<Integer> pq = new PriorityQueue<>(
+            (a, b) -> {
+                int compare = Integer.compare(
+                    frequency.get(a), frequency.get(b)
+                );
+
+                return compare != 0 ? compare :
+                       Integer.compare(b, a);
+            }
+        );
+
+        for (int x : frequency.keySet()) {
+            pq.offer(x);
+
+            if (pq.size() > k)
+                pq.poll();
+        }
+
+        ArrayList<Integer> result = new ArrayList<>();
+
+        while (!pq.isEmpty())
+            result.add(pq.poll());
+
+        Collections.reverse(result);
+
+        System.out.println(result);
+        sc.close();
+    }
+}
