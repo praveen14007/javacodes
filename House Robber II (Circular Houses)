@@ -1,0 +1,43 @@
+import java.util.*;
+
+public class _336_HouseRobberII {
+
+    static int robLinear(int[] a, int start, int end) {
+        int prev2 = 0;
+        int prev1 = 0;
+
+        for (int i = start; i <= end; i++) {
+            int current = Math.max(prev1, prev2 + a[i]);
+
+            prev2 = prev1;
+            prev1 = current;
+        }
+
+        return prev1;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] a = new int[n];
+
+        for (int i = 0; i < n; i++)
+            a[i] = sc.nextInt();
+
+        if (n == 0) {
+            System.out.println(0);
+        } else if (n == 1) {
+            System.out.println(a[0]);
+        } else {
+            int answer = Math.max(
+                    robLinear(a, 0, n - 2),
+                    robLinear(a, 1, n - 1)
+            );
+
+            System.out.println(answer);
+        }
+
+        sc.close();
+    }
+}
