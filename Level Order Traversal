@@ -1,0 +1,55 @@
+import java.util.*;
+
+public class _194_LevelOrderTraversal {
+    static class Node {
+        int data;
+        Node left, right;
+
+        Node(int data) {
+            this.data = data;
+        }
+    }
+
+    static Node insert(Node root, int x) {
+        if (root == null) return new Node(x);
+
+        if (x < root.data)
+            root.left = insert(root.left, x);
+        else
+            root.right = insert(root.right, x);
+
+        return root;
+    }
+
+    static void levelOrder(Node root) {
+        if (root == null) return;
+
+        Queue<Node> q = new LinkedList<>();
+        q.add(root);
+
+        while (!q.isEmpty()) {
+            Node current = q.poll();
+
+            System.out.print(current.data + " ");
+
+            if (current.left != null)
+                q.add(current.left);
+
+            if (current.right != null)
+                q.add(current.right);
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        Node root = null;
+
+        for (int i = 0; i < n; i++)
+            root = insert(root, sc.nextInt());
+
+        levelOrder(root);
+        sc.close();
+    }
+}
