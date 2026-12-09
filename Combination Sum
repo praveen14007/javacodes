@@ -1,0 +1,40 @@
+import java.util.*;
+
+public class _330_CombinationSum {
+
+    static void find(int[] nums, int target, int index,
+                     List<Integer> current) {
+
+        if (target == 0) {
+            System.out.println(current);
+            return;
+        }
+
+        if (target < 0)
+            return;
+
+        for (int i = index; i < nums.length; i++) {
+            current.add(nums[i]);
+
+            find(nums, target - nums[i], i, current);
+
+            current.remove(current.size() - 1);
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] nums = new int[n];
+
+        for (int i = 0; i < n; i++)
+            nums[i] = sc.nextInt();
+
+        int target = sc.nextInt();
+
+        find(nums, target, 0, new ArrayList<>());
+
+        sc.close();
+    }
+}
