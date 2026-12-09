@@ -1,0 +1,37 @@
+import java.util.*;
+
+public class _250_CompareVersionNumbers {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        String v1 = sc.next();
+        String v2 = sc.next();
+
+        String[] a = v1.split("\\.");
+        String[] b = v2.split("\\.");
+
+        int i = 0;
+
+        while (i < a.length || i < b.length) {
+            long x = i < a.length ? Long.parseLong(a[i]) : 0;
+            long y = i < b.length ? Long.parseLong(b[i]) : 0;
+
+            if (x < y) {
+                System.out.println(-1);
+                sc.close();
+                return;
+            }
+
+            if (x > y) {
+                System.out.println(1);
+                sc.close();
+                return;
+            }
+
+            i++;
+        }
+
+        System.out.println(0);
+        sc.close();
+    }
+}
