@@ -1,0 +1,79 @@
+import java.util.*;
+
+public class _299_WordLadder {
+
+    static int wordLadder(
+            String begin,
+            String end,
+            Set<String> words
+    ) {
+        if (begin.equals(end))
+            return 1;
+
+        if (!words.contains(end))
+            return 0;
+
+        Queue<String> queue = new LinkedList<>();
+
+        queue.add(begin);
+
+        Set<String> visited = new HashSet<>();
+        visited.add(begin);
+
+        int steps = 1;
+
+        while (!queue.isEmpty()) {
+            int size = queue.size();
+
+            for (int i = 0; i < size; i++) {
+                String current = queue.poll();
+
+                char[] chars = current.toCharArray();
+
+                for (int j = 0; j < chars.length; j++) {
+                    char original = chars[j];
+
+                    for (char ch = 'a'; ch <= 'z'; ch++) {
+                        chars[j] = ch;
+
+                        String next = new String(chars);
+
+                        if (next.equals(end))
+                            return steps + 1;
+
+                        if (words.contains(next) &&
+                            visited.add(next)) {
+                            queue.add(next);
+                        }
+                    }
+
+                    chars[j] = original;
+                }
+            }
+
+            steps++;
+        }
+
+        return 0;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        String begin = sc.next();
+        String end = sc.next();
+
+        int n = sc.nextInt();
+
+        Set<String> words = new HashSet<>();
+
+        for (int i = 0; i < n; i++)
+            words.add(sc.next());
+
+        System.out.println(
+                wordLadder(begin, end, words)
+        );
+
+        sc.close();
+    }
+}
