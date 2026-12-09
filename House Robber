@@ -1,0 +1,29 @@
+import java.util.*;
+
+public class _213_HouseRobber {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] money = new int[n];
+
+        for (int i = 0; i < n; i++)
+            money[i] = sc.nextInt();
+
+        long prev2 = 0;
+        long prev1 = 0;
+
+        for (int value : money) {
+            long current = Math.max(
+                prev1,
+                prev2 + value
+            );
+
+            prev2 = prev1;
+            prev1 = current;
+        }
+
+        System.out.println(prev1);
+        sc.close();
+    }
+}
