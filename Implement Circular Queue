@@ -1,0 +1,92 @@
+import java.util.*;
+
+public class _274_CircularQueue {
+    static class CircularQueue {
+        int[] queue;
+        int front = 0;
+        int rear = -1;
+        int size = 0;
+
+        CircularQueue(int capacity) {
+            queue = new int[capacity];
+        }
+
+        boolean enqueue(int value) {
+            if (size == queue.length)
+                return false;
+
+            rear = (rear + 1) % queue.length;
+            queue[rear] = value;
+            size++;
+
+            return true;
+        }
+
+        int dequeue() {
+            if (size == 0)
+                return -1;
+
+            int value = queue[front];
+
+            front = (front + 1) % queue.length;
+            size--;
+
+            if (size == 0) {
+                front = 0;
+                rear = -1;
+            }
+
+            return value;
+        }
+
+        int peek() {
+            return size == 0 ? -1 : queue[front];
+        }
+
+        boolean isEmpty() {
+            return size == 0;
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int capacity = sc.nextInt();
+
+        if (capacity <= 0) {
+            System.out.println("Invalid capacity");
+            sc.close();
+            return;
+        }
+
+        CircularQueue q = new CircularQueue(capacity);
+
+        int operations = sc.nextInt();
+
+        for (int i = 0; i < operations; i++) {
+            String operation = sc.next();
+
+            switch (operation) {
+                case "ENQUEUE":
+                    System.out.println(
+                        q.enqueue(sc.nextInt())
+                    );
+                    break;
+
+                case "DEQUEUE":
+                    System.out.println(q.dequeue());
+                    break;
+
+                case "PEEK":
+                    System.out.println(q.peek());
+                    break;
+
+                case "EMPTY":
+                    System.out.println(q.isEmpty());
+                    break;
+            }
+        }
+
+        sc.close();
+    }
+}
