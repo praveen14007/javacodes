@@ -1,0 +1,55 @@
+import java.util.*;
+
+public class _321_JobSequencing {
+    static class Job {
+        int id, deadline, profit;
+
+        Job(int id, int d, int p) {
+            this.id = id;
+            deadline = d;
+            profit = p;
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        Job[] jobs = new Job[n];
+
+        int maxDeadline = 0;
+
+        for (int i = 0; i < n; i++) {
+            int d = sc.nextInt();
+            int p = sc.nextInt();
+
+            jobs[i] = new Job(i + 1, d, p);
+            maxDeadline = Math.max(maxDeadline, d);
+        }
+
+        Arrays.sort(jobs,
+                (a, b) -> Integer.compare(b.profit, a.profit));
+
+        int[] slots = new int[maxDeadline + 1];
+        Arrays.fill(slots, -1);
+
+        int count = 0;
+        long totalProfit = 0;
+
+        for (Job job : jobs) {
+            for (int j = Math.min(maxDeadline, job.deadline); j >= 1; j--) {
+                if (slots[j] == -1) {
+                    slots[j] = job.id;
+                    count++;
+                    totalProfit += job.profit;
+                    break;
+                }
+            }
+        }
+
+        System.out.println("Jobs Completed: " + count);
+        System.out.println("Total Profit: " + totalProfit);
+
+        sc.close();
+    }
+}
