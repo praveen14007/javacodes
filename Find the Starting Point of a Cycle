@@ -1,0 +1,56 @@
+import java.util.*;
+
+public class _270_CycleStartingPoint {
+    static class Node {
+        int data;
+        Node next;
+
+        Node(int data) {
+            this.data = data;
+        }
+    }
+
+    static Node findCycleStart(Node head) {
+        Node slow = head;
+        Node fast = head;
+
+        while (fast != null && fast.next != null) {
+            slow = slow.next;
+            fast = fast.next.next;
+
+            if (slow == fast) {
+                slow = head;
+
+                while (slow != fast) {
+                    slow = slow.next;
+                    fast = fast.next;
+                }
+
+                return slow;
+            }
+        }
+
+        return null;
+    }
+
+    public static void main(String[] args) {
+        // Example: 1 -> 2 -> 3 -> 4 -> 5
+        //                ^         |
+        //                |_________|
+
+        Node head = new Node(1);
+        head.next = new Node(2);
+        head.next.next = new Node(3);
+        head.next.next.next = new Node(4);
+        head.next.next.next.next = new Node(5);
+
+        head.next.next.next.next.next = head.next;
+
+        Node result = findCycleStart(head);
+
+        System.out.println(
+            result == null ? "No Cycle" :
+            "Cycle starts at: " + result.data
+        );
+    }
+}
