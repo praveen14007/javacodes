@@ -1,0 +1,42 @@
+import java.util.*;
+
+public class _331_PalindromePartitioning {
+
+    static boolean isPalindrome(String s, int left, int right) {
+        while (left < right) {
+            if (s.charAt(left++) != s.charAt(right--))
+                return false;
+        }
+
+        return true;
+    }
+
+    static void partition(String s, int index,
+                          List<String> current) {
+
+        if (index == s.length()) {
+            System.out.println(current);
+            return;
+        }
+
+        for (int i = index; i < s.length(); i++) {
+            if (isPalindrome(s, index, i)) {
+                current.add(s.substring(index, i + 1));
+
+                partition(s, i + 1, current);
+
+                current.remove(current.size() - 1);
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        String s = sc.next();
+
+        partition(s, 0, new ArrayList<>());
+
+        sc.close();
+    }
+}
