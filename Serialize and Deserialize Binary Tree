@@ -1,0 +1,74 @@
+import java.util.*;
+
+public class _288_SerializeDeserialize {
+
+    static class Node {
+        int data;
+        Node left, right;
+
+        Node(int data) {
+            this.data = data;
+        }
+    }
+
+    static void serialize(Node root, StringBuilder result) {
+        if (root == null) {
+            result.append("#,");
+            return;
+        }
+
+        result.append(root.data).append(",");
+
+        serialize(root.left, result);
+        serialize(root.right, result);
+    }
+
+    static Node deserialize(Queue<String> values) {
+        String value = values.poll();
+
+        if (value.equals("#"))
+            return null;
+
+        Node root = new Node(Integer.parseInt(value));
+
+        root.left = deserialize(values);
+        root.right = deserialize(values);
+
+        return root;
+    }
+
+    static void printInorder(Node root) {
+        if (root == null)
+            return;
+
+        printInorder(root.left);
+        System.out.print(root.data + " ");
+        printInorder(root.right);
+    }
+
+    public static void main(String[] args) {
+        Node root = new Node(1);
+
+        root.left = new Node(2);
+        root.right = new Node(3);
+
+        root.right.left = new Node(4);
+        root.right.right = new Node(5);
+
+        StringBuilder data = new StringBuilder();
+
+        serialize(root, data);
+
+        System.out.println("Serialized: " + data);
+
+        Queue<String> values =
+                new LinkedList<>(Arrays.asList(
+                        data.toString().split(",")
+                ));
+
+        Node restored = deserialize(values);
+
+        System.out.print("Restored Inorder: ");
+        printInorder(restored);
+    }
+}
