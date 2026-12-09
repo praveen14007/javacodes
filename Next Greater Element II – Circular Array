@@ -1,0 +1,33 @@
+import java.util.*;
+
+public class NextGreaterCircular {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+
+        int[] a = new int[n];
+        int[] ans = new int[n];
+        int[] stack = new int[2 * n];
+        int top = -1;
+
+        for (int i = 0; i < n; i++)
+            a[i] = sc.nextInt();
+
+        Arrays.fill(ans, -1);
+
+        for (int i = 2 * n - 1; i >= 0; i--) {
+            int index = i % n;
+
+            while (top >= 0 && a[stack[top]] <= a[index])
+                top--;
+
+            if (i < n && top >= 0)
+                ans[index] = a[stack[top]];
+
+            stack[++top] = index;
+        }
+
+        for (int x : ans)
+            System.out.print(x + " ");
+    }
+}
