@@ -1,0 +1,36 @@
+import java.util.*;
+
+public class _159_PerfectSquare {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        long n = sc.nextLong();
+
+        if (n < 0) {
+            System.out.println("Not Perfect Square");
+            sc.close();
+            return;
+        }
+
+        long low = 0, high = Math.min(n, 3037000499L);
+        boolean found = false;
+
+        while (low <= high) {
+            long mid = low + (high - low) / 2;
+
+            if (mid == 0 || mid <= n / mid) {
+                if (mid * mid == n) {
+                    found = true;
+                    break;
+                }
+
+                low = mid + 1;
+            } else {
+                high = mid - 1;
+            }
+        }
+
+        System.out.println(found ? "Perfect Square" : "Not Perfect Square");
+        sc.close();
+    }
+}
