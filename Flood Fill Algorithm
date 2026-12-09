@@ -1,0 +1,61 @@
+import java.util.*;
+
+public class _296_FloodFill {
+
+    static void dfs(
+            int[][] image,
+            int r,
+            int c,
+            int original,
+            int color
+    ) {
+        int rows = image.length;
+        int cols = image[0].length;
+
+        if (r < 0 || c < 0 || r >= rows || c >= cols)
+            return;
+
+        if (image[r][c] != original)
+            return;
+
+        image[r][c] = color;
+
+        dfs(image, r + 1, c, original, color);
+        dfs(image, r - 1, c, original, color);
+        dfs(image, r, c + 1, original, color);
+        dfs(image, r, c - 1, original, color);
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int rows = sc.nextInt();
+        int cols = sc.nextInt();
+
+        int[][] image = new int[rows][cols];
+
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                image[i][j] = sc.nextInt();
+            }
+        }
+
+        int sr = sc.nextInt();
+        int scCol = sc.nextInt();
+        int newColor = sc.nextInt();
+
+        int original = image[sr][scCol];
+
+        if (original != newColor)
+            dfs(image, sr, scCol, original, newColor);
+
+        for (int[] row : image) {
+            for (int x : row)
+                System.out.print(x + " ");
+
+            System.out.println();
+        }
+
+        sc.close();
+    }
+}
