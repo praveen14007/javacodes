@@ -1,0 +1,48 @@
+import java.util.*;
+
+public class _302_MergeKSortedArrays {
+    static class Element implements Comparable<Element> {
+        int value, row, col;
+
+        Element(int v, int r, int c) {
+            value = v;
+            row = r;
+            col = c;
+        }
+
+        public int compareTo(Element e) {
+            return Integer.compare(value, e.value);
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int k = sc.nextInt();
+        int[][] a = new int[k][];
+        PriorityQueue<Element> pq = new PriorityQueue<>();
+
+        for (int i = 0; i < k; i++) {
+            int n = sc.nextInt();
+            a[i] = new int[n];
+
+            for (int j = 0; j < n; j++)
+                a[i][j] = sc.nextInt();
+
+            if (n > 0)
+                pq.offer(new Element(a[i][0], i, 0));
+        }
+
+        while (!pq.isEmpty()) {
+            Element e = pq.poll();
+            System.out.print(e.value + " ");
+
+            int next = e.col + 1;
+
+            if (next < a[e.row].length)
+                pq.offer(new Element(a[e.row][next], e.row, next));
+        }
+
+        sc.close();
+    }
+}
