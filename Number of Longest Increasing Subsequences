@@ -1,0 +1,42 @@
+import java.util.*;
+
+public class NumberOfLIS {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+
+        int[] a = new int[n];
+        int[] len = new int[n];
+        long[] count = new long[n];
+
+        for (int i = 0; i < n; i++) {
+            a[i] = sc.nextInt();
+            len[i] = 1;
+            count[i] = 1;
+        }
+
+        int maxLen = 0;
+        long answer = 0;
+
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < i; j++) {
+                if (a[j] < a[i]) {
+                    if (len[j] + 1 > len[i]) {
+                        len[i] = len[j] + 1;
+                        count[i] = count[j];
+                    } else if (len[j] + 1 == len[i]) {
+                        count[i] += count[j];
+                    }
+                }
+            }
+
+            maxLen = Math.max(maxLen, len[i]);
+        }
+
+        for (int i = 0; i < n; i++)
+            if (len[i] == maxLen)
+                answer += count[i];
+
+        System.out.println(answer);
+    }
+}
