@@ -1,0 +1,90 @@
+import java.util.*;
+
+public class _283_BoundaryTraversal {
+
+    static class Node {
+        int data;
+        Node left, right;
+
+        Node(int data) {
+            this.data = data;
+        }
+    }
+
+    static boolean isLeaf(Node node) {
+        return node.left == null && node.right == null;
+    }
+
+    static void addLeaves(Node node, List<Integer> result) {
+        if (node == null)
+            return;
+
+        if (isLeaf(node)) {
+            result.add(node.data);
+            return;
+        }
+
+        addLeaves(node.left, result);
+        addLeaves(node.right, result);
+    }
+
+    static void boundary(Node root) {
+        if (root == null)
+            return;
+
+        List<Integer> result = new ArrayList<>();
+
+        if (!isLeaf(root))
+            result.add(root.data);
+
+        Node current = root.left;
+
+        while (current != null) {
+            if (!isLeaf(current))
+                result.add(current.data);
+
+            current = current.left != null
+                    ? current.left
+                    : current.right;
+        }
+
+        addLeaves(root, result);
+
+        Stack<Integer> rightBoundary = new Stack<>();
+        current = root.right;
+
+        while (current != null) {
+            if (!isLeaf(current))
+                rightBoundary.push(current.data);
+
+            current = current.right != null
+                    ? current.right
+                    : current.left;
+        }
+
+        while (!rightBoundary.isEmpty())
+            result.add(rightBoundary.pop());
+
+        for (int x : result)
+            System.out.print(x + " ");
+    }
+
+    public static void main(String[] args) {
+        // Example tree:
+        //         1
+        //       /   \
+        //      2     3
+        //     / \   / \
+        //    4   5 6   7
+
+        Node root = new Node(1);
+        root.left = new Node(2);
+        root.right = new Node(3);
+        root.left.left = new Node(4);
+        root.left.right = new Node(5);
+        root.right.left = new Node(6);
+        root.right.right = new Node(7);
+
+        boundary(root);
+    }
+}
