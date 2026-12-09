@@ -1,0 +1,25 @@
+import java.util.*;
+
+public class _152_RecursiveGCD {
+    static long gcd(long a, long b) {
+        if (b == 0)
+            return a;
+
+        return gcd(b, a % b);
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        long a = sc.nextLong();
+        long b = sc.nextLong();
+
+        if (a == Long.MIN_VALUE || b == Long.MIN_VALUE) {
+            System.out.println("Input out of range");
+        } else {
+            System.out.println(gcd(Math.abs(a), Math.abs(b)));
+        }
+
+        sc.close();
+    }
+}
