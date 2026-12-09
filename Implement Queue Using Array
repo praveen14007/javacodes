@@ -1,0 +1,73 @@
+import java.util.*;
+
+public class _188_QueueUsingArray {
+    static class Queue {
+        int[] arr;
+        int front = 0, rear = 0, size = 0;
+
+        Queue(int capacity) {
+            arr = new int[capacity];
+        }
+
+        void enqueue(int x) {
+            if (size == arr.length) {
+                System.out.println("Queue Full");
+                return;
+            }
+
+            arr[rear] = x;
+            rear = (rear + 1) % arr.length;
+            size++;
+        }
+
+        void dequeue() {
+            if (size == 0) {
+                System.out.println("Queue Empty");
+                return;
+            }
+
+            System.out.println(arr[front]);
+            front = (front + 1) % arr.length;
+            size--;
+        }
+
+        void peek() {
+            if (size == 0)
+                System.out.println("Queue Empty");
+            else
+                System.out.println(arr[front]);
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int capacity = sc.nextInt();
+        Queue queue = new Queue(capacity);
+
+        int q = sc.nextInt();
+
+        while (q-- > 0) {
+            int operation = sc.nextInt();
+
+            switch (operation) {
+                case 1:
+                    queue.enqueue(sc.nextInt());
+                    break;
+
+                case 2:
+                    queue.dequeue();
+                    break;
+
+                case 3:
+                    queue.peek();
+                    break;
+
+                default:
+                    System.out.println("Invalid Operation");
+            }
+        }
+
+        sc.close();
+    }
+}
