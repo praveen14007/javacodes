@@ -1,0 +1,41 @@
+import java.util.*;
+
+public class _249_DecodeString {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        String s = sc.next();
+
+        Stack<Integer> counts = new Stack<>();
+        Stack<StringBuilder> strings = new Stack<>();
+
+        StringBuilder current = new StringBuilder();
+        int number = 0;
+
+        for (char c : s.toCharArray()) {
+            if (Character.isDigit(c)) {
+                number = number * 10 + (c - '0');
+            } else if (c == '[') {
+                counts.push(number);
+                strings.push(current);
+
+                current = new StringBuilder();
+                number = 0;
+            } else if (c == ']') {
+                int repeat = counts.pop();
+
+                StringBuilder previous = strings.pop();
+
+                for (int i = 0; i < repeat; i++)
+                    previous.append(current);
+
+                current = previous;
+            } else {
+                current.append(c);
+            }
+        }
+
+        System.out.println(current);
+        sc.close();
+    }
+}
