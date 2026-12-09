@@ -1,0 +1,67 @@
+import java.util.*;
+
+public class _186_StackUsingArray {
+    static class Stack {
+        int[] arr;
+        int top = -1;
+
+        Stack(int size) {
+            arr = new int[size];
+        }
+
+        void push(int x) {
+            if (top == arr.length - 1) {
+                System.out.println("Stack Overflow");
+                return;
+            }
+
+            arr[++top] = x;
+        }
+
+        void pop() {
+            if (top == -1)
+                System.out.println("Stack Underflow");
+            else
+                System.out.println(arr[top--]);
+        }
+
+        void peek() {
+            if (top == -1)
+                System.out.println("Stack Empty");
+            else
+                System.out.println(arr[top]);
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int size = sc.nextInt();
+        Stack stack = new Stack(size);
+
+        int q = sc.nextInt();
+
+        while (q-- > 0) {
+            int operation = sc.nextInt();
+
+            switch (operation) {
+                case 1:
+                    stack.push(sc.nextInt());
+                    break;
+
+                case 2:
+                    stack.pop();
+                    break;
+
+                case 3:
+                    stack.peek();
+                    break;
+
+                default:
+                    System.out.println("Invalid Operation");
+            }
+        }
+
+        sc.close();
+    }
+}
