@@ -1,0 +1,45 @@
+import java.util.*;
+
+public class LineSegmentIntersection {
+    static long orient(long[] a, long[] b, long[] c) {
+        return (b[0] - a[0]) * (c[1] - a[1])
+             - (b[1] - a[1]) * (c[0] - a[0]);
+    }
+
+    static boolean onSegment(long[] a, long[] b, long[] p) {
+        return p[0] >= Math.min(a[0], b[0])
+            && p[0] <= Math.max(a[0], b[0])
+            && p[1] >= Math.min(a[1], b[1])
+            && p[1] <= Math.max(a[1], b[1]);
+    }
+
+    static boolean intersects(long[] p1, long[] q1,
+                              long[] p2, long[] q2) {
+
+        long o1 = orient(p1, q1, p2);
+        long o2 = orient(p1, q1, q2);
+        long o3 = orient(p2, q2, p1);
+        long o4 = orient(p2, q2, q1);
+
+        if (o1 == 0 && onSegment(p1, q1, p2)) return true;
+        if (o2 == 0 && onSegment(p1, q1, q2)) return true;
+        if (o3 == 0 && onSegment(p2, q2, p1)) return true;
+        if (o4 == 0 && onSegment(p2, q2, q1)) return true;
+
+        return ((o1 > 0 && o2 < 0) || (o1 < 0 && o2 > 0))
+            && ((o3 > 0 && o4 < 0) || (o3 < 0 && o4 > 0));
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        long[] p1 = {sc.nextLong(), sc.nextLong()};
+        long[] q1 = {sc.nextLong(), sc.nextLong()};
+        long[] p2 = {sc.nextLong(), sc.nextLong()};
+        long[] q2 = {sc.nextLong(), sc.nextLong()};
+
+        System.out.println(
+            intersects(p1, q1, p2, q2) ? "Intersect" : "Do not intersect"
+        );
+    }
+}
