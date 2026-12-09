@@ -1,0 +1,51 @@
+import java.util.*;
+
+public class _260_LRUCache {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int capacity = sc.nextInt();
+
+        if (capacity < 0) {
+            System.out.println("Invalid capacity");
+            sc.close();
+            return;
+        }
+
+        LinkedHashMap<Integer, Integer> cache =
+            new LinkedHashMap<>(16, 0.75f, true);
+
+        int operations = sc.nextInt();
+
+        for (int i = 0; i < operations; i++) {
+            String operation = sc.next();
+
+            if (operation.equalsIgnoreCase("PUT")) {
+                int key = sc.nextInt();
+                int value = sc.nextInt();
+
+                if (capacity == 0)
+                    continue;
+
+                cache.put(key, value);
+
+                if (cache.size() > capacity) {
+                    Integer oldestKey =
+                        cache.keySet().iterator().next();
+
+                    cache.remove(oldestKey);
+                }
+
+            } else if (operation.equalsIgnoreCase("GET")) {
+                int key = sc.nextInt();
+
+                System.out.println(
+                    cache.getOrDefault(key, -1)
+                );
+            }
+        }
+
+        System.out.println(cache);
+        sc.close();
+    }
+}
