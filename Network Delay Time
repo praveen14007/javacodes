@@ -1,0 +1,84 @@
+import java.util.*;
+
+public class _319_NetworkDelayTime {
+    static class Edge {
+        int to, weight;
+
+        Edge(int t, int w) {
+            to = t;
+            weight = w;
+        }
+    }
+
+    static class Pair implements Comparable<Pair> {
+        int node, distance;
+
+        Pair(int n, int d) {
+            node = n;
+            distance = d;
+        }
+
+        public int compareTo(Pair p) {
+            return Integer.compare(distance, p.distance);
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int m = sc.nextInt();
+
+        List<List<Edge>> graph = new ArrayList<>();
+
+        for (int i = 0; i <= n; i++)
+            graph.add(new ArrayList<>());
+
+        for (int i = 0; i < m; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+            int w = sc.nextInt();
+
+            graph.get(u).add(new Edge(v, w));
+        }
+
+        int source = sc.nextInt();
+
+        int[] dist = new int[n + 1];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        dist[source] = 0;
+
+        PriorityQueue<Pair> pq = new PriorityQueue<>();
+        pq.offer(new Pair(source, 0));
+
+        while (!pq.isEmpty()) {
+            Pair current = pq.poll();
+
+            if (current.distance != dist[current.node])
+                continue;
+
+            for (Edge e : graph.get(current.node)) {
+                int newDist = current.distance + e.weight;
+
+                if (newDist < dist[e.to]) {
+                    dist[e.to] = newDist;
+                    pq.offer(new Pair(e.to, newDist));
+                }
+            }
+        }
+
+        int answer = 0;
+
+        for (int i = 1; i <= n; i++) {
+            if (dist[i] == Integer.MAX_VALUE) {
+                answer = -1;
+                break;
+            }
+
+            answer = Math.max(answer, dist[i]);
+        }
+
+        System.out.println(answer);
+        sc.close();
+    }
+}
