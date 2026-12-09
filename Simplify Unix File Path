@@ -1,0 +1,36 @@
+import java.util.*;
+
+public class _279_SimplifyUnixPath {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        String path = sc.nextLine();
+        Deque<String> stack = new ArrayDeque<>();
+
+        for (String part : path.split("/")) {
+            if (part.isEmpty() || part.equals(".")) {
+                continue;
+            }
+
+            if (part.equals("..")) {
+                if (!stack.isEmpty())
+                    stack.removeLast();
+            } else {
+                stack.addLast(part);
+            }
+        }
+
+        StringBuilder result = new StringBuilder("/");
+
+        for (String directory : stack) {
+            result.append(directory).append("/");
+        }
+
+        if (result.length() > 1)
+            result.deleteCharAt(result.length() - 1);
+
+        System.out.println(result);
+
+        sc.close();
+    }
+}
