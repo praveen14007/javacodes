@@ -1,0 +1,31 @@
+import java.util.*;
+
+public class _338_StockWithFee {
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int fee = sc.nextInt();
+
+        int[] prices = new int[n];
+
+        for (int i = 0; i < n; i++)
+            prices[i] = sc.nextInt();
+
+        int cash = 0;
+        int hold = Integer.MIN_VALUE / 2;
+
+        for (int price : prices) {
+            int oldCash = cash;
+            int oldHold = hold;
+
+            cash = Math.max(oldCash, oldHold + price - fee);
+            hold = Math.max(oldHold, oldCash - price);
+        }
+
+        System.out.println(cash);
+
+        sc.close();
+    }
+}
