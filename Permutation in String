@@ -1,0 +1,54 @@
+import java.util.*;
+
+public class _342_PermutationInString {
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        String s1 = sc.next();
+        String s2 = sc.next();
+
+        if (s1.length() > s2.length()) {
+            System.out.println(false);
+            sc.close();
+            return;
+        }
+
+        int[] count = new int[26];
+
+        for (char c : s1.toCharArray())
+            count[c - 'a']++;
+
+        int left = 0;
+
+        for (int right = 0; right < s2.length(); right++) {
+            count[s2.charAt(right) - 'a']--;
+
+            if (right - left + 1 > s1.length()) {
+                count[s2.charAt(left) - 'a']++;
+                left++;
+            }
+
+            if (right - left + 1 == s1.length()) {
+                boolean valid = true;
+
+                for (int x : count) {
+                    if (x != 0) {
+                        valid = false;
+                        break;
+                    }
+                }
+
+                if (valid) {
+                    System.out.println(true);
+                    sc.close();
+                    return;
+                }
+            }
+        }
+
+        System.out.println(false);
+
+        sc.close();
+    }
+}
