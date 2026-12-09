@@ -1,0 +1,92 @@
+import java.util.*;
+
+public class _300_KosarajuSCC {
+
+    static void dfs1(
+            int u,
+            List<List<Integer>> graph,
+            boolean[] visited,
+            Stack<Integer> stack
+    ) {
+        visited[u] = true;
+
+        for (int v : graph.get(u)) {
+            if (!visited[v])
+                dfs1(v, graph, visited, stack);
+        }
+
+        stack.push(u);
+    }
+
+    static void dfs2(
+            int u,
+            List<List<Integer>> reverseGraph,
+            boolean[] visited
+    ) {
+        visited[u] = true;
+
+        System.out.print(u + " ");
+
+        for (int v : reverseGraph.get(u)) {
+            if (!visited[v])
+                dfs2(v, reverseGraph, visited);
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int m = sc.nextInt();
+
+        List<List<Integer>> graph = new ArrayList<>();
+        List<List<Integer>> reverseGraph = new ArrayList<>();
+
+        for (int i = 0; i < n; i++) {
+            graph.add(new ArrayList<>());
+            reverseGraph.add(new ArrayList<>());
+        }
+
+        for (int i = 0; i < m; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+
+            graph.get(u).add(v);
+            reverseGraph.get(v).add(u);
+        }
+
+        boolean[] visited = new boolean[n];
+        Stack<Integer> stack = new Stack<>();
+
+        // First DFS pass
+        for (int i = 0; i < n; i++) {
+            if (!visited[i])
+                dfs1(i, graph, visited, stack);
+        }
+
+        Arrays.fill(visited, false);
+
+        int components = 0;
+
+        System.out.println("Strongly Connected Components:");
+
+        // Second DFS pass
+        while (!stack.isEmpty()) {
+            int u = stack.pop();
+
+            if (!visited[u]) {
+                components++;
+
+                System.out.print("Component " + components + ": ");
+
+                dfs2(u, reverseGraph, visited);
+
+                System.out.println();
+            }
+        }
+
+        System.out.println("Total SCCs: " + components);
+
+        sc.close();
+    }
+}
