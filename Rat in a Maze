@@ -1,0 +1,55 @@
+import java.util.*;
+
+public class _332_RatInMaze {
+
+    static int n;
+    static int[][] maze;
+    static boolean[][] visited;
+
+    static void solve(int r, int c, String path) {
+        if (r == n - 1 && c == n - 1) {
+            System.out.println(path);
+            return;
+        }
+
+        int[] dr = {1, 0, 0, -1};
+        int[] dc = {0, -1, 1, 0};
+
+        char[] moves = {'D', 'L', 'R', 'U'};
+
+        visited[r][c] = true;
+
+        for (int i = 0; i < 4; i++) {
+            int nr = r + dr[i];
+            int nc = c + dc[i];
+
+            if (nr >= 0 && nc >= 0 && nr < n && nc < n &&
+                maze[nr][nc] == 1 && !visited[nr][nc]) {
+
+                solve(nr, nc, path + moves[i]);
+            }
+        }
+
+        visited[r][c] = false;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        n = sc.nextInt();
+
+        maze = new int[n][n];
+        visited = new boolean[n][n];
+
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
+                maze[i][j] = sc.nextInt();
+
+        if (n > 0 && maze[0][0] == 1 && maze[n - 1][n - 1] == 1)
+            solve(0, 0, "");
+        else
+            System.out.println("No Path");
+
+        sc.close();
+    }
+}
