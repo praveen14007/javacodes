@@ -1,0 +1,64 @@
+import java.util.*;
+
+public class _286_KthSmallestBST {
+
+    static class Node {
+        int data;
+        Node left, right;
+
+        Node(int data) {
+            this.data = data;
+        }
+    }
+
+    static Node insert(Node root, int value) {
+        if (root == null)
+            return new Node(value);
+
+        if (value < root.data)
+            root.left = insert(root.left, value);
+        else if (value > root.data)
+            root.right = insert(root.right, value);
+
+        return root;
+    }
+
+    static int kthSmallest(Node root, int k) {
+        Stack<Node> stack = new Stack<>();
+        Node current = root;
+        int count = 0;
+
+        while (current != null || !stack.isEmpty()) {
+            while (current != null) {
+                stack.push(current);
+                current = current.left;
+            }
+
+            current = stack.pop();
+            count++;
+
+            if (count == k)
+                return current.data;
+
+            current = current.right;
+        }
+
+        return -1;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        Node root = null;
+
+        for (int i = 0; i < n; i++)
+            root = insert(root, sc.nextInt());
+
+        int k = sc.nextInt();
+
+        System.out.println(kthSmallest(root, k));
+
+        sc.close();
+    }
+}
