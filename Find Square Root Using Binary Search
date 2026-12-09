@@ -1,0 +1,32 @@
+import java.util.*;
+
+public class _145_SquareRootBinarySearch {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        long n = sc.nextLong();
+
+        if (n < 0) {
+            System.out.println("Invalid input");
+            sc.close();
+            return;
+        }
+
+        long low = 0, high = Math.min(n, 3037000499L);
+        long ans = 0;
+
+        while (low <= high) {
+            long mid = low + (high - low) / 2;
+
+            if (mid == 0 || mid <= n / mid) {
+                ans = mid;
+                low = mid + 1;
+            } else {
+                high = mid - 1;
+            }
+        }
+
+        System.out.println(ans);
+        sc.close();
+    }
+}
