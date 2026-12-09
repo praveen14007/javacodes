@@ -1,0 +1,34 @@
+import java.util.*;
+
+public class _234_ProductExceptSelf {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        long[] arr = new long[n];
+
+        for (int i = 0; i < n; i++)
+            arr[i] = sc.nextLong();
+
+        long[] result = new long[n];
+
+        long prefix = 1;
+
+        for (int i = 0; i < n; i++) {
+            result[i] = prefix;
+            prefix *= arr[i];
+        }
+
+        long suffix = 1;
+
+        for (int i = n - 1; i >= 0; i--) {
+            result[i] *= suffix;
+            suffix *= arr[i];
+        }
+
+        for (long x : result)
+            System.out.print(x + " ");
+
+        sc.close();
+    }
+}
