@@ -1,0 +1,55 @@
+import java.util.*;
+
+public class _241_MinimumWindowSubstring {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        String s = sc.next();
+        String t = sc.next();
+
+        int[] freq = new int[65536];
+
+        for (char c : t.toCharArray())
+            freq[c]++;
+
+        int left = 0;
+        int required = t.length();
+
+        int minLength = Integer.MAX_VALUE;
+        int start = 0;
+
+        for (int right = 0; right < s.length(); right++) {
+            char c = s.charAt(right);
+
+            if (freq[c] > 0)
+                required--;
+
+            freq[c]--;
+
+            while (required == 0) {
+                int length = right - left + 1;
+
+                if (length < minLength) {
+                    minLength = length;
+                    start = left;
+                }
+
+                char removed = s.charAt(left);
+                freq[removed]++;
+
+                if (freq[removed] > 0)
+                    required++;
+
+                left++;
+            }
+        }
+
+        System.out.println(
+            minLength == Integer.MAX_VALUE
+                ? ""
+                : s.substring(start, start + minLength)
+        );
+
+        sc.close();
+    }
+}
