@@ -1,0 +1,77 @@
+import java.util.*;
+
+public class _297_RottenOranges {
+
+    static int orangesRotting(int[][] grid) {
+        int rows = grid.length;
+        int cols = grid[0].length;
+
+        Queue<int[]> queue = new LinkedList<>();
+
+        int fresh = 0;
+
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                if (grid[i][j] == 2)
+                    queue.add(new int[]{i, j});
+                else if (grid[i][j] == 1)
+                    fresh++;
+            }
+        }
+
+        int[][] directions = {
+                {1, 0},
+                {-1, 0},
+                {0, 1},
+                {0, -1}
+        };
+
+        int minutes = 0;
+
+        while (!queue.isEmpty() && fresh > 0) {
+            int size = queue.size();
+
+            for (int i = 0; i < size; i++) {
+                int[] current = queue.poll();
+
+                for (int[] direction : directions) {
+                    int r = current[0] + direction[0];
+                    int c = current[1] + direction[1];
+
+                    if (r >= 0 && c >= 0 &&
+                        r < rows && c < cols &&
+                        grid[r][c] == 1) {
+
+                        grid[r][c] = 2;
+                        fresh--;
+
+                        queue.add(new int[]{r, c});
+                    }
+                }
+            }
+
+            minutes++;
+        }
+
+        return fresh == 0 ? minutes : -1;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int rows = sc.nextInt();
+        int cols = sc.nextInt();
+
+        int[][] grid = new int[rows][cols];
+
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                grid[i][j] = sc.nextInt();
+            }
+        }
+
+        System.out.println(orangesRotting(grid));
+
+        sc.close();
+    }
+}
