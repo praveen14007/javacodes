@@ -1,0 +1,48 @@
+import java.util.*;
+
+public class _295_NumberOfProvinces {
+
+    static void dfs(int u, int[][] graph, boolean[] visited) {
+        visited[u] = true;
+
+        for (int v = 0; v < graph.length; v++) {
+            if (graph[u][v] == 1 && !visited[v]) {
+                dfs(v, graph, visited);
+            }
+        }
+    }
+
+    static int countProvinces(int[][] graph) {
+        int n = graph.length;
+        boolean[] visited = new boolean[n];
+
+        int provinces = 0;
+
+        for (int i = 0; i < n; i++) {
+            if (!visited[i]) {
+                provinces++;
+                dfs(i, graph, visited);
+            }
+        }
+
+        return provinces;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+
+        int[][] graph = new int[n][n];
+
+        for (int i = 0; i < n; i++) {
+            for (int j = 0; j < n; j++) {
+                graph[i][j] = sc.nextInt();
+            }
+        }
+
+        System.out.println(countProvinces(graph));
+
+        sc.close();
+    }
+}
