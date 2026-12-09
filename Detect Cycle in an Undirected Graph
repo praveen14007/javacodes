@@ -1,0 +1,55 @@
+import java.util.*;
+
+public class _205_UndirectedCycleDetection {
+    static boolean dfs(int node, int parent,
+                       ArrayList<ArrayList<Integer>> graph,
+                       boolean[] visited) {
+
+        visited[node] = true;
+
+        for (int next : graph.get(node)) {
+            if (!visited[next]) {
+                if (dfs(next, node, graph, visited))
+                    return true;
+            } else if (next != parent) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int v = sc.nextInt();
+        int e = sc.nextInt();
+
+        ArrayList<ArrayList<Integer>> graph = new ArrayList<>();
+
+        for (int i = 0; i < v; i++)
+            graph.add(new ArrayList<>());
+
+        for (int i = 0; i < e; i++) {
+            int u = sc.nextInt();
+            int w = sc.nextInt();
+
+            graph.get(u).add(w);
+            graph.get(w).add(u);
+        }
+
+        boolean[] visited = new boolean[v];
+        boolean cycle = false;
+
+        for (int i = 0; i < v; i++) {
+            if (!visited[i] &&
+                dfs(i, -1, graph, visited)) {
+                cycle = true;
+                break;
+            }
+        }
+
+        System.out.println(cycle ? "Cycle Found" : "No Cycle");
+        sc.close();
+    }
+}
