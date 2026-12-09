@@ -1,0 +1,57 @@
+import java.util.*;
+
+public class _199_LowestCommonAncestorBST {
+    static class Node {
+        int data;
+        Node left, right;
+
+        Node(int data) {
+            this.data = data;
+        }
+    }
+
+    static Node insert(Node root, int x) {
+        if (root == null) return new Node(x);
+
+        if (x < root.data)
+            root.left = insert(root.left, x);
+        else if (x > root.data)
+            root.right = insert(root.right, x);
+
+        return root;
+    }
+
+    static Node lca(Node root, int a, int b) {
+        if (root == null) return null;
+
+        if (a < root.data && b < root.data)
+            return lca(root.left, a, b);
+
+        if (a > root.data && b > root.data)
+            return lca(root.right, a, b);
+
+        return root;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        Node root = null;
+
+        for (int i = 0; i < n; i++)
+            root = insert(root, sc.nextInt());
+
+        int a = sc.nextInt();
+        int b = sc.nextInt();
+
+        Node result = lca(root, a, b);
+
+        if (result == null)
+            System.out.println("Tree is empty");
+        else
+            System.out.println(result.data);
+
+        sc.close();
+    }
+}
