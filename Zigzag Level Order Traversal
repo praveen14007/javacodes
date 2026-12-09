@@ -1,0 +1,97 @@
+import java.util.*;
+
+public class _281_ZigzagTraversal {
+
+    static class Node {
+        int data;
+        Node left, right;
+
+        Node(int data) {
+            this.data = data;
+        }
+    }
+
+    static Node buildTree(Scanner sc, int n) {
+        if (n == 0)
+            return null;
+
+        int value = sc.nextInt();
+
+        if (value == -1)
+            return null;
+
+        Node root = new Node(value);
+        Queue<Node> queue = new LinkedList<>();
+        queue.add(root);
+
+        int count = 1;
+
+        while (!queue.isEmpty() && count < n) {
+            Node current = queue.poll();
+
+            int leftValue = sc.nextInt();
+            count++;
+
+            if (leftValue != -1) {
+                current.left = new Node(leftValue);
+                queue.add(current.left);
+            }
+
+            if (count < n) {
+                int rightValue = sc.nextInt();
+                count++;
+
+                if (rightValue != -1) {
+                    current.right = new Node(rightValue);
+                    queue.add(current.right);
+                }
+            }
+        }
+
+        return root;
+    }
+
+    static void zigzag(Node root) {
+        if (root == null)
+            return;
+
+        Queue<Node> queue = new LinkedList<>();
+        queue.add(root);
+
+        boolean leftToRight = true;
+
+        while (!queue.isEmpty()) {
+            int size = queue.size();
+            int[] level = new int[size];
+
+            for (int i = 0; i < size; i++) {
+                Node current = queue.poll();
+
+                int index = leftToRight ? i : size - 1 - i;
+                level[index] = current.data;
+
+                if (current.left != null)
+                    queue.add(current.left);
+
+                if (current.right != null)
+                    queue.add(current.right);
+            }
+
+            for (int x : level)
+                System.out.print(x + " ");
+
+            leftToRight = !leftToRight;
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        Node root = buildTree(sc, n);
+
+        zigzag(root);
+
+        sc.close();
+    }
+}
