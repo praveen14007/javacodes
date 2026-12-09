@@ -1,0 +1,35 @@
+import java.util.*;
+
+public class _341_MinSubarraySum {
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int target = sc.nextInt();
+        int n = sc.nextInt();
+
+        int[] a = new int[n];
+
+        for (int i = 0; i < n; i++)
+            a[i] = sc.nextInt();
+
+        int left = 0;
+        long sum = 0;
+        int answer = Integer.MAX_VALUE;
+
+        for (int right = 0; right < n; right++) {
+            sum += a[right];
+
+            while (sum >= target) {
+                answer = Math.min(answer, right - left + 1);
+                sum -= a[left++];
+            }
+        }
+
+        System.out.println(
+                answer == Integer.MAX_VALUE ? 0 : answer
+        );
+
+        sc.close();
+    }
+}
