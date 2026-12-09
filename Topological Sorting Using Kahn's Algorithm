@@ -1,0 +1,53 @@
+import java.util.*;
+
+public class _208_TopologicalSort {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int v = sc.nextInt();
+        int e = sc.nextInt();
+
+        ArrayList<ArrayList<Integer>> graph = new ArrayList<>();
+
+        for (int i = 0; i < v; i++)
+            graph.add(new ArrayList<>());
+
+        int[] indegree = new int[v];
+
+        for (int i = 0; i < e; i++) {
+            int u = sc.nextInt();
+            int w = sc.nextInt();
+
+            graph.get(u).add(w);
+            indegree[w]++;
+        }
+
+        Queue<Integer> q = new LinkedList<>();
+
+        for (int i = 0; i < v; i++) {
+            if (indegree[i] == 0)
+                q.add(i);
+        }
+
+        int count = 0;
+
+        while (!q.isEmpty()) {
+            int node = q.poll();
+
+            System.out.print(node + " ");
+            count++;
+
+            for (int next : graph.get(node)) {
+                indegree[next]--;
+
+                if (indegree[next] == 0)
+                    q.add(next);
+            }
+        }
+
+        if (count != v)
+            System.out.println("Cycle detected");
+
+        sc.close();
+    }
+}
