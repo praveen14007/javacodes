@@ -1,0 +1,71 @@
+import java.util.*;
+
+public class _350_MaximumXOR {
+
+    static class TrieNode {
+        TrieNode[] child = new TrieNode[2];
+    }
+
+    static TrieNode root = new TrieNode();
+
+    static void insert(int num) {
+        TrieNode node = root;
+
+        for (int bit = 31; bit >= 0; bit--) {
+            int value = (num >>> bit) & 1;
+
+            if (node.child[value] == null)
+                node.child[value] = new TrieNode();
+
+            node = node.child[value];
+        }
+    }
+
+    static int findMaximumXOR(int num) {
+        TrieNode node = root;
+        int xor = 0;
+
+        for (int bit = 31; bit >= 0; bit--) {
+            int value = (num >>> bit) & 1;
+            int opposite = 1 - value;
+
+            if (node.child[opposite] != null) {
+                xor |= (1 << bit);
+                node = node.child[opposite];
+            } else {
+                node = node.child[value];
+            }
+        }
+
+        return xor;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+
+        int[] nums = new int[n];
+
+        for (int i = 0; i < n; i++)
+            nums[i] = sc.nextInt();
+
+        if (n < 2) {
+            System.out.println(0);
+            sc.close();
+            return;
+        }
+
+        for (int x : nums)
+            insert(x);
+
+        int answer = 0;
+
+        for (int x : nums)
+            answer = Math.max(answer, findMaximumXOR(x));
+
+        System.out.println(answer);
+
+        sc.close();
+    }
+}
