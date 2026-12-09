@@ -1,0 +1,27 @@
+import java.util.*;
+
+public class _222_RodCutting {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] price = new int[n];
+
+        for (int i = 0; i < n; i++)
+            price[i] = sc.nextInt();
+
+        int[] dp = new int[n + 1];
+
+        for (int length = 1; length <= n; length++) {
+            for (int cut = 1; cut <= length; cut++) {
+                dp[length] = Math.max(
+                    dp[length],
+                    price[cut - 1] + dp[length - cut]
+                );
+            }
+        }
+
+        System.out.println(dp[n]);
+        sc.close();
+    }
+}
