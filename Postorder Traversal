@@ -1,0 +1,44 @@
+import java.util.*;
+
+public class _193_PostorderTraversal {
+    static class Node {
+        int data;
+        Node left, right;
+
+        Node(int data) {
+            this.data = data;
+        }
+    }
+
+    static Node insert(Node root, int x) {
+        if (root == null) return new Node(x);
+
+        if (x < root.data)
+            root.left = insert(root.left, x);
+        else
+            root.right = insert(root.right, x);
+
+        return root;
+    }
+
+    static void postorder(Node root) {
+        if (root == null) return;
+
+        postorder(root.left);
+        postorder(root.right);
+        System.out.print(root.data + " ");
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        Node root = null;
+
+        for (int i = 0; i < n; i++)
+            root = insert(root, sc.nextInt());
+
+        postorder(root);
+        sc.close();
+    }
+}
