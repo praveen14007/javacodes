@@ -1,0 +1,44 @@
+import java.util.*;
+
+public class _278_RemoveKDigits {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        String num = sc.next();
+        int k = sc.nextInt();
+
+        Deque<Character> stack = new ArrayDeque<>();
+
+        for (char digit : num.toCharArray()) {
+            while (k > 0 && !stack.isEmpty() &&
+                   stack.peekLast() > digit) {
+                stack.removeLast();
+                k--;
+            }
+
+            stack.addLast(digit);
+        }
+
+        while (k > 0 && !stack.isEmpty()) {
+            stack.removeLast();
+            k--;
+        }
+
+        StringBuilder result = new StringBuilder();
+
+        while (!stack.isEmpty())
+            result.append(stack.removeFirst());
+
+        int i = 0;
+        while (i < result.length() - 1 &&
+               result.charAt(i) == '0') {
+            i++;
+        }
+
+        String answer = result.substring(i);
+
+        System.out.println(answer.isEmpty() ? "0" : answer);
+
+        sc.close();
+    }
+}
