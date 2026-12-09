@@ -1,0 +1,55 @@
+import java.util.*;
+
+public class ZeroOneBFS {
+    static class Edge {
+        int to, weight;
+
+        Edge(int to, int weight) {
+            this.to = to;
+            this.weight = weight;
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt(), m = sc.nextInt();
+        int source = sc.nextInt();
+
+        List<Edge>[] graph = new ArrayList[n];
+        for (int i = 0; i < n; i++)
+            graph[i] = new ArrayList<>();
+
+        for (int i = 0; i < m; i++) {
+            int u = sc.nextInt(), v = sc.nextInt();
+            int w = sc.nextInt();
+            graph[u].add(new Edge(v, w));
+        }
+
+        int[] dist = new int[n];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+        Deque<Integer> dq = new ArrayDeque<>();
+
+        dist[source] = 0;
+        dq.addFirst(source);
+
+        while (!dq.isEmpty()) {
+            int u = dq.pollFirst();
+
+            for (Edge e : graph[u]) {
+                int newDist = dist[u] + e.weight;
+
+                if (newDist < dist[e.to]) {
+                    dist[e.to] = newDist;
+
+                    if (e.weight == 0)
+                        dq.addFirst(e.to);
+                    else
+                        dq.addLast(e.to);
+                }
+            }
+        }
+
+        for (int d : dist)
+            System.out.print((d == Integer.MAX_VALUE ? -1 : d) + " ");
+    }
+}
