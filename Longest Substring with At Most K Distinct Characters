@@ -1,0 +1,39 @@
+import java.util.*;
+
+public class _344_LongestSubstringKDistinct {
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        String s = sc.next();
+        int k = sc.nextInt();
+
+        Map<Character, Integer> map = new HashMap<>();
+
+        int left = 0;
+        int answer = 0;
+
+        for (int right = 0; right < s.length(); right++) {
+            char c = s.charAt(right);
+
+            map.put(c, map.getOrDefault(c, 0) + 1);
+
+            while (map.size() > k) {
+                char old = s.charAt(left);
+
+                map.put(old, map.get(old) - 1);
+
+                if (map.get(old) == 0)
+                    map.remove(old);
+
+                left++;
+            }
+
+            answer = Math.max(answer, right - left + 1);
+        }
+
+        System.out.println(answer);
+
+        sc.close();
+    }
+}
