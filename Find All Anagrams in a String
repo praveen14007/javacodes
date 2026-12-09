@@ -1,0 +1,53 @@
+import java.util.*;
+
+public class _343_FindAllAnagrams {
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        String s = sc.next();
+        String p = sc.next();
+
+        List<Integer> result = new ArrayList<>();
+
+        if (p.length() > s.length()) {
+            System.out.println(result);
+            sc.close();
+            return;
+        }
+
+        int[] count = new int[26];
+
+        for (char c : p.toCharArray())
+            count[c - 'a']++;
+
+        int left = 0;
+
+        for (int right = 0; right < s.length(); right++) {
+            count[s.charAt(right) - 'a']--;
+
+            if (right - left + 1 > p.length()) {
+                count[s.charAt(left) - 'a']++;
+                left++;
+            }
+
+            if (right - left + 1 == p.length()) {
+                boolean valid = true;
+
+                for (int x : count) {
+                    if (x != 0) {
+                        valid = false;
+                        break;
+                    }
+                }
+
+                if (valid)
+                    result.add(left);
+            }
+        }
+
+        System.out.println(result);
+
+        sc.close();
+    }
+}
