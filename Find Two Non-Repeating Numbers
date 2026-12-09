@@ -1,0 +1,31 @@
+import java.util.*;
+
+public class _170_TwoSingleNumbers {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int xor = 0;
+
+        int[] arr = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            arr[i] = sc.nextInt();
+            xor ^= arr[i];
+        }
+
+        int rightmostBit = xor & -xor;
+
+        int first = 0, second = 0;
+
+        for (int x : arr) {
+            if ((x & rightmostBit) == 0)
+                first ^= x;
+            else
+                second ^= x;
+        }
+
+        System.out.println(first + " " + second);
+        sc.close();
+    }
+}
