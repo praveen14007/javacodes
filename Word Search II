@@ -1,0 +1,75 @@
+import java.util.*;
+
+public class _308_WordSearchII {
+    static class Node {
+        Node[] child = new Node[26];
+        String word;
+    }
+
+    static Node root = new Node();
+    static Set<String> result = new LinkedHashSet<>();
+
+    static void insert(String word) {
+        Node node = root;
+
+        for (char c : word.toCharArray()) {
+            int index = c - 'a';
+
+            if (node.child[index] == null)
+                node.child[index] = new Node();
+
+            node = node.child[index];
+        }
+
+        node.word = word;
+    }
+
+    static void dfs(char[][] board, int r, int c, Node node) {
+        if (r < 0 || c < 0 || r >= board.length ||
+                c >= board[0].length || board[r][c] == '#')
+            return;
+
+        char ch = board[r][c];
+        Node next = node.child[ch - 'a'];
+
+        if (next == null)
+            return;
+
+        if (next.word != null)
+            result.add(next.word);
+
+        board[r][c] = '#';
+
+        dfs(board, r + 1, c, next);
+        dfs(board, r - 1, c, next);
+        dfs(board, r, c + 1, next);
+        dfs(board, r, c - 1, next);
+
+        board[r][c] = ch;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int rows = sc.nextInt();
+        int cols = sc.nextInt();
+
+        char[][] board = new char[rows][cols];
+
+        for (int i = 0; i < rows; i++)
+            board[i] = sc.next().toCharArray();
+
+        int n = sc.nextInt();
+
+        for (int i = 0; i < n; i++)
+            insert(sc.next());
+
+        for (int i = 0; i < rows; i++)
+            for (int j = 0; j < cols; j++)
+                dfs(board, i, j, root);
+
+        System.out.println(result);
+
+        sc.close();
+    }
+}
