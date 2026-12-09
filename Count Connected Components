@@ -1,0 +1,48 @@
+import java.util.*;
+
+public class _204_ConnectedComponents {
+    static void dfs(int node,
+                    ArrayList<ArrayList<Integer>> graph,
+                    boolean[] visited) {
+
+        visited[node] = true;
+
+        for (int next : graph.get(node)) {
+            if (!visited[next])
+                dfs(next, graph, visited);
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int v = sc.nextInt();
+        int e = sc.nextInt();
+
+        ArrayList<ArrayList<Integer>> graph = new ArrayList<>();
+
+        for (int i = 0; i < v; i++)
+            graph.add(new ArrayList<>());
+
+        for (int i = 0; i < e; i++) {
+            int u = sc.nextInt();
+            int w = sc.nextInt();
+
+            graph.get(u).add(w);
+            graph.get(w).add(u);
+        }
+
+        boolean[] visited = new boolean[v];
+        int count = 0;
+
+        for (int i = 0; i < v; i++) {
+            if (!visited[i]) {
+                dfs(i, graph, visited);
+                count++;
+            }
+        }
+
+        System.out.println(count);
+        sc.close();
+    }
+}
