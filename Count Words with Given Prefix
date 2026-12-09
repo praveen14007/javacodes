@@ -1,0 +1,50 @@
+import java.util.*;
+
+public class _307_CountPrefixWords {
+    static class Node {
+        Node[] child = new Node[26];
+        int prefixCount;
+    }
+
+    static Node root = new Node();
+
+    static void insert(String word) {
+        Node node = root;
+
+        for (char c : word.toCharArray()) {
+            int index = c - 'a';
+
+            if (node.child[index] == null)
+                node.child[index] = new Node();
+
+            node = node.child[index];
+            node.prefixCount++;
+        }
+    }
+
+    static int countPrefix(String prefix) {
+        Node node = root;
+
+        for (char c : prefix.toCharArray()) {
+            node = node.child[c - 'a'];
+
+            if (node == null)
+                return 0;
+        }
+
+        return node.prefixCount;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+
+        for (int i = 0; i < n; i++)
+            insert(sc.next());
+
+        System.out.println(countPrefix(sc.next()));
+
+        sc.close();
+    }
+}
