@@ -1,0 +1,43 @@
+import java.util.*;
+
+public class _322_ActivitySelection {
+    static class Activity {
+        int start, end;
+
+        Activity(int s, int e) {
+            start = s;
+            end = e;
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        Activity[] a = new Activity[n];
+
+        for (int i = 0; i < n; i++)
+            a[i] = new Activity(sc.nextInt(), sc.nextInt());
+
+        Arrays.sort(a,
+                (x, y) -> Integer.compare(x.end, y.end));
+
+        int count = 0;
+        int lastEnd = Integer.MIN_VALUE;
+
+        for (Activity activity : a) {
+            if (activity.start >= lastEnd) {
+                System.out.println(
+                        activity.start + " " + activity.end
+                );
+
+                count++;
+                lastEnd = activity.end;
+            }
+        }
+
+        System.out.println("Selected Activities: " + count);
+
+        sc.close();
+    }
+}
