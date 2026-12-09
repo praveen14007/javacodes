@@ -1,0 +1,39 @@
+import java.util.*;
+
+public class _271_LargestRectangleHistogram {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] heights = new int[n];
+
+        for (int i = 0; i < n; i++)
+            heights[i] = sc.nextInt();
+
+        Stack<Integer> stack = new Stack<>();
+        long maxArea = 0;
+
+        for (int i = 0; i <= n; i++) {
+            int current = (i == n) ? 0 : heights[i];
+
+            while (!stack.isEmpty() &&
+                   heights[stack.peek()] > current) {
+
+                int height = heights[stack.pop()];
+
+                int width = stack.isEmpty()
+                    ? i
+                    : i - stack.peek() - 1;
+
+                maxArea = Math.max(
+                    maxArea, (long) height * width
+                );
+            }
+
+            stack.push(i);
+        }
+
+        System.out.println(maxArea);
+        sc.close();
+    }
+}
