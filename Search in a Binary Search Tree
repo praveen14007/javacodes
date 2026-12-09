@@ -1,0 +1,49 @@
+import java.util.*;
+
+public class _197_SearchBST {
+    static class Node {
+        int data;
+        Node left, right;
+
+        Node(int data) {
+            this.data = data;
+        }
+    }
+
+    static Node insert(Node root, int x) {
+        if (root == null) return new Node(x);
+
+        if (x < root.data)
+            root.left = insert(root.left, x);
+        else
+            root.right = insert(root.right, x);
+
+        return root;
+    }
+
+    static boolean search(Node root, int key) {
+        if (root == null) return false;
+
+        if (root.data == key) return true;
+
+        if (key < root.data)
+            return search(root.left, key);
+
+        return search(root.right, key);
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        Node root = null;
+
+        for (int i = 0; i < n; i++)
+            root = insert(root, sc.nextInt());
+
+        int key = sc.nextInt();
+
+        System.out.println(search(root, key) ? "Found" : "Not Found");
+        sc.close();
+    }
+}
