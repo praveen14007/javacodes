@@ -1,0 +1,33 @@
+import java.util.*;
+
+public class _224_UniquePaths {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int rows = sc.nextInt();
+        int cols = sc.nextInt();
+
+        if (rows <= 0 || cols <= 0) {
+            System.out.println(0);
+            sc.close();
+            return;
+        }
+
+        long[][] dp = new long[rows][cols];
+
+        for (int i = 0; i < rows; i++)
+            dp[i][0] = 1;
+
+        for (int j = 0; j < cols; j++)
+            dp[0][j] = 1;
+
+        for (int i = 1; i < rows; i++) {
+            for (int j = 1; j < cols; j++) {
+                dp[i][j] = dp[i - 1][j] + dp[i][j - 1];
+            }
+        }
+
+        System.out.println(dp[rows - 1][cols - 1]);
+        sc.close();
+    }
+}
