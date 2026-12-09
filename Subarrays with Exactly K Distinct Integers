@@ -1,0 +1,51 @@
+import java.util.*;
+
+public class _347_SubarraysExactlyKDistinct {
+
+    static long atMostK(int[] a, int k) {
+        if (k < 0)
+            return 0;
+
+        Map<Integer, Integer> map = new HashMap<>();
+
+        int left = 0;
+        long count = 0;
+
+        for (int right = 0; right < a.length; right++) {
+            map.put(a[right], map.getOrDefault(a[right], 0) + 1);
+
+            while (map.size() > k) {
+                int old = a[left];
+
+                map.put(old, map.get(old) - 1);
+
+                if (map.get(old) == 0)
+                    map.remove(old);
+
+                left++;
+            }
+
+            count += right - left + 1;
+        }
+
+        return count;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int k = sc.nextInt();
+
+        int[] a = new int[n];
+
+        for (int i = 0; i < n; i++)
+            a[i] = sc.nextInt();
+
+        long answer = atMostK(a, k) - atMostK(a, k - 1);
+
+        System.out.println(answer);
+
+        sc.close();
+    }
+}
