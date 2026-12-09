@@ -1,0 +1,75 @@
+import java.util.*;
+
+public class _317_ArticulationPoints {
+    static int timer = 0;
+
+    static void dfs(int u, int parent,
+                    List<List<Integer>> graph,
+                    boolean[] visited,
+                    int[] tin, int[] low,
+                    boolean[] articulation) {
+
+        visited[u] = true;
+        tin[u] = low[u] = ++timer;
+
+        int children = 0;
+
+        for (int v : graph.get(u)) {
+            if (v == parent)
+                continue;
+
+            if (visited[v]) {
+                low[u] = Math.min(low[u], tin[v]);
+            } else {
+                dfs(v, u, graph, visited, tin, low, articulation);
+
+                low[u] = Math.min(low[u], low[v]);
+
+                if (parent != -1 && low[v] >= tin[u])
+                    articulation[u] = true;
+
+                children++;
+            }
+        }
+
+        if (parent == -1 && children > 1)
+            articulation[u] = true;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int m = sc.nextInt();
+
+        List<List<Integer>> graph = new ArrayList<>();
+
+        for (int i = 0; i < n; i++)
+            graph.add(new ArrayList<>());
+
+        for (int i = 0; i < m; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+
+            graph.get(u).add(v);
+            graph.get(v).add(u);
+        }
+
+        boolean[] visited = new boolean[n];
+        boolean[] articulation = new boolean[n];
+        int[] tin = new int[n];
+        int[] low = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            if (!visited[i])
+                dfs(i, -1, graph, visited, tin, low, articulation);
+        }
+
+        for (int i = 0; i < n; i++) {
+            if (articulation[i])
+                System.out.print(i + " ");
+        }
+
+        sc.close();
+    }
+}
