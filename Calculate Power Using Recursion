@@ -1,0 +1,30 @@
+import java.util.*;
+
+public class _151_RecursivePower {
+    static long power(long base, int exp) {
+        if (exp == 0)
+            return 1;
+
+        long half = power(base, exp / 2);
+
+        if (exp % 2 == 0)
+            return half * half;
+
+        return base * half * half;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        long base = sc.nextLong();
+        int exp = sc.nextInt();
+
+        if (exp < 0 || exp > 62) {
+            System.out.println("Invalid exponent");
+        } else {
+            System.out.println(power(base, exp));
+        }
+
+        sc.close();
+    }
+}
