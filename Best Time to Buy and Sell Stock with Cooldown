@@ -1,0 +1,32 @@
+import java.util.*;
+
+public class _337_StockCooldown {
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] prices = new int[n];
+
+        for (int i = 0; i < n; i++)
+            prices[i] = sc.nextInt();
+
+        int hold = Integer.MIN_VALUE / 2;
+        int sold = 0;
+        int rest = 0;
+
+        for (int price : prices) {
+            int previousHold = hold;
+            int previousSold = sold;
+            int previousRest = rest;
+
+            hold = Math.max(previousHold, previousRest - price);
+            sold = previousHold + price;
+            rest = Math.max(previousRest, previousSold);
+        }
+
+        System.out.println(Math.max(sold, rest));
+
+        sc.close();
+    }
+}
