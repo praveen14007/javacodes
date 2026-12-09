@@ -1,0 +1,50 @@
+import java.util.*;
+
+public class _340_MinFallingPathSum {
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[][] a = new int[n][n];
+
+        for (int i = 0; i < n; i++)
+            for (int j = 0; j < n; j++)
+                a[i][j] = sc.nextInt();
+
+        if (n == 0) {
+            System.out.println(0);
+            sc.close();
+            return;
+        }
+
+        int[] dp = a[n - 1].clone();
+
+        for (int i = n - 2; i >= 0; i--) {
+            int[] current = new int[n];
+
+            for (int j = 0; j < n; j++) {
+                int best = dp[j];
+
+                if (j > 0)
+                    best = Math.min(best, dp[j - 1]);
+
+                if (j < n - 1)
+                    best = Math.min(best, dp[j + 1]);
+
+                current[j] = a[i][j] + best;
+            }
+
+            dp = current;
+        }
+
+        int answer = dp[0];
+
+        for (int x : dp)
+            answer = Math.min(answer, x);
+
+        System.out.println(answer);
+
+        sc.close();
+    }
+}
