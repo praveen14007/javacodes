@@ -1,0 +1,43 @@
+import java.util.*;
+
+public class _345_FruitBaskets {
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] fruits = new int[n];
+
+        for (int i = 0; i < n; i++)
+            fruits[i] = sc.nextInt();
+
+        Map<Integer, Integer> map = new HashMap<>();
+
+        int left = 0;
+        int answer = 0;
+
+        for (int right = 0; right < n; right++) {
+            map.put(
+                    fruits[right],
+                    map.getOrDefault(fruits[right], 0) + 1
+            );
+
+            while (map.size() > 2) {
+                int old = fruits[left];
+
+                map.put(old, map.get(old) - 1);
+
+                if (map.get(old) == 0)
+                    map.remove(old);
+
+                left++;
+            }
+
+            answer = Math.max(answer, right - left + 1);
+        }
+
+        System.out.println(answer);
+
+        sc.close();
+    }
+}
