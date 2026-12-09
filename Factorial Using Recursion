@@ -1,0 +1,23 @@
+import java.util.*;
+
+public class _146_RecursiveFactorial {
+    static long factorial(int n) {
+        if (n <= 1)
+            return 1;
+
+        return n * factorial(n - 1);
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+
+        if (n < 0 || n > 20)
+            System.out.println("Invalid input");
+        else
+            System.out.println(factorial(n));
+
+        sc.close();
+    }
+}
