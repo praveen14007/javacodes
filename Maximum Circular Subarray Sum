@@ -1,0 +1,39 @@
+import java.util.*;
+
+public class _233_MaximumCircularSubarraySum {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+
+        long total = 0;
+
+        for (int i = 0; i < n; i++) {
+            arr[i] = sc.nextInt();
+            total += arr[i];
+        }
+
+        long maxEnding = arr[0];
+        long maxSum = arr[0];
+
+        long minEnding = arr[0];
+        long minSum = arr[0];
+
+        for (int i = 1; i < n; i++) {
+            maxEnding = Math.max(arr[i], maxEnding + arr[i]);
+            maxSum = Math.max(maxSum, maxEnding);
+
+            minEnding = Math.min(arr[i], minEnding + arr[i]);
+            minSum = Math.min(minSum, minEnding);
+        }
+
+        if (maxSum < 0) {
+            System.out.println(maxSum);
+        } else {
+            System.out.println(Math.max(maxSum, total - minSum));
+        }
+
+        sc.close();
+    }
+}
