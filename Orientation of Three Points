@@ -1,0 +1,33 @@
+import java.util.*;
+
+public class PointOrientation {
+    static long orientation(long x1, long y1,
+                            long x2, long y2,
+                            long x3, long y3) {
+
+        return (x2 - x1) * (y3 - y1)
+             - (y2 - y1) * (x3 - x1);
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        long x1 = sc.nextLong();
+        long y1 = sc.nextLong();
+
+        long x2 = sc.nextLong();
+        long y2 = sc.nextLong();
+
+        long x3 = sc.nextLong();
+        long y3 = sc.nextLong();
+
+        long cross = orientation(x1, y1, x2, y2, x3, y3);
+
+        if (cross == 0)
+            System.out.println("Collinear");
+        else if (cross > 0)
+            System.out.println("Counterclockwise");
+        else
+            System.out.println("Clockwise");
+    }
+}
