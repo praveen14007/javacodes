@@ -1,0 +1,34 @@
+import java.util.*;
+
+public class _275_FirstNonRepeatingStream {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        String stream = sc.next();
+
+        int[] frequency = new int[65536];
+
+        Queue<Character> queue = new LinkedList<>();
+
+        StringBuilder result = new StringBuilder();
+
+        for (char c : stream.toCharArray()) {
+            frequency[c]++;
+
+            queue.offer(c);
+
+            while (!queue.isEmpty() &&
+                   frequency[queue.peek()] > 1) {
+                queue.poll();
+            }
+
+            if (queue.isEmpty())
+                result.append('#');
+            else
+                result.append(queue.peek());
+        }
+
+        System.out.println(result);
+        sc.close();
+    }
+}
