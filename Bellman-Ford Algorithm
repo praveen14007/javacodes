@@ -1,0 +1,69 @@
+import java.util.*;
+
+public class _209_BellmanFord {
+    static class Edge {
+        int u, v, w;
+
+        Edge(int u, int v, int w) {
+            this.u = u;
+            this.v = v;
+            this.w = w;
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int v = sc.nextInt();
+        int e = sc.nextInt();
+
+        Edge[] edges = new Edge[e];
+
+        for (int i = 0; i < e; i++) {
+            int u = sc.nextInt();
+            int to = sc.nextInt();
+            int weight = sc.nextInt();
+
+            edges[i] = new Edge(u, to, weight);
+        }
+
+        int start = sc.nextInt();
+
+        long[] dist = new long[v];
+        Arrays.fill(dist, Long.MAX_VALUE);
+
+        dist[start] = 0;
+
+        for (int i = 1; i < v; i++) {
+            boolean updated = false;
+
+            for (Edge edge : edges) {
+                if (dist[edge.u] != Long.MAX_VALUE &&
+                    dist[edge.u] + edge.w < dist[edge.v]) {
+
+                    dist[edge.v] = dist[edge.u] + edge.w;
+                    updated = true;
+                }
+            }
+
+            if (!updated) break;
+        }
+
+        for (Edge edge : edges) {
+            if (dist[edge.u] != Long.MAX_VALUE &&
+                dist[edge.u] + edge.w < dist[edge.v]) {
+
+                System.out.println("Negative cycle detected");
+                sc.close();
+                return;
+            }
+        }
+
+        for (int i = 0; i < v; i++) {
+            System.out.println(i + " : " +
+                (dist[i] == Long.MAX_VALUE ? "INF" : dist[i]));
+        }
+
+        sc.close();
+    }
+}
