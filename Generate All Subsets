@@ -1,0 +1,33 @@
+import java.util.*;
+
+public class _329_Subsets {
+
+    static void generate(int[] nums, int index,
+                         List<Integer> current) {
+
+        if (index == nums.length) {
+            System.out.println(current);
+            return;
+        }
+
+        current.add(nums[index]);
+        generate(nums, index + 1, current);
+
+        current.remove(current.size() - 1);
+        generate(nums, index + 1, current);
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] nums = new int[n];
+
+        for (int i = 0; i < n; i++)
+            nums[i] = sc.nextInt();
+
+        generate(nums, 0, new ArrayList<>());
+
+        sc.close();
+    }
+}
