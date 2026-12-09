@@ -1,0 +1,33 @@
+import java.util.*;
+
+public class _246_CharacterReplacement {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        String s = sc.next();
+        int k = sc.nextInt();
+
+        int[] freq = new int[65536];
+
+        int left = 0;
+        int maxFreq = 0;
+        int answer = 0;
+
+        for (int right = 0; right < s.length(); right++) {
+            char c = s.charAt(right);
+
+            freq[c]++;
+            maxFreq = Math.max(maxFreq, freq[c]);
+
+            while ((right - left + 1) - maxFreq > k) {
+                freq[s.charAt(left)]--;
+                left++;
+            }
+
+            answer = Math.max(answer, right - left + 1);
+        }
+
+        System.out.println(answer);
+        sc.close();
+    }
+}
