@@ -1,0 +1,46 @@
+import java.util.*;
+
+public class _163_ArmstrongNumber {
+    static long power(int base, int exp) {
+        long result = 1;
+
+        for (int i = 0; i < exp; i++) {
+            if (base != 0 && result > Long.MAX_VALUE / base)
+                return -1;
+
+            result *= base;
+        }
+
+        return result;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        long n = sc.nextLong();
+
+        if (n < 0) {
+            System.out.println("Not Armstrong");
+            return;
+        }
+
+        String str = String.valueOf(n);
+        int digits = str.length();
+        long sum = 0;
+
+        for (char ch : str.toCharArray()) {
+            int digit = ch - '0';
+            long value = power(digit, digits);
+
+            if (value < 0 || sum > Long.MAX_VALUE - value) {
+                System.out.println("Result out of range");
+                return;
+            }
+
+            sum += value;
+        }
+
+        System.out.println(sum == n ? "Armstrong" : "Not Armstrong");
+        sc.close();
+    }
+}
