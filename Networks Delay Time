@@ -1,0 +1,65 @@
+import java.util.*;
+
+public class NetworkDelayTime {
+    static class Edge {
+        int to, weight;
+
+        Edge(int to, int weight) {
+            this.to = to;
+            this.weight = weight;
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt(), m = sc.nextInt();
+        int source = sc.nextInt();
+
+        List<Edge>[] graph = new ArrayList[n + 1];
+        for (int i = 1; i <= n; i++)
+            graph[i] = new ArrayList<>();
+
+        for (int i = 0; i < m; i++) {
+            int u = sc.nextInt(), v = sc.nextInt();
+            int w = sc.nextInt();
+            graph[u].add(new Edge(v, w));
+        }
+
+        long[] dist = new long[n + 1];
+        Arrays.fill(dist, Long.MAX_VALUE);
+
+        PriorityQueue<long[]> pq =
+            new PriorityQueue<>(Comparator.comparingLong(a -> a[1]));
+
+        dist[source] = 0;
+        pq.add(new long[]{source, 0});
+
+        while (!pq.isEmpty()) {
+            long[] cur = pq.poll();
+            int u = (int) cur[0];
+
+            if (cur[1] != dist[u]) continue;
+
+            for (Edge e : graph[u]) {
+                long nd = dist[u] + e.weight;
+
+                if (nd < dist[e.to]) {
+                    dist[e.to] = nd;
+                    pq.add(new long[]{e.to, nd});
+                }
+            }
+        }
+
+        long answer = 0;
+
+        for (int i = 1; i <= n; i++) {
+            if (dist[i] == Long.MAX_VALUE) {
+                System.out.println(-1);
+                return;
+            }
+            answer = Math.max(answer, dist[i]);
+        }
+
+        System.out.println(answer);
+    }
+}
