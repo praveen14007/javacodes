@@ -1,0 +1,40 @@
+import java.util.*;
+
+public class _277_AsteroidCollision {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] asteroids = new int[n];
+
+        for (int i = 0; i < n; i++)
+            asteroids[i] = sc.nextInt();
+
+        Stack<Integer> stack = new Stack<>();
+
+        for (int asteroid : asteroids) {
+            boolean alive = true;
+
+            while (alive && asteroid < 0 &&
+                   !stack.isEmpty() && stack.peek() > 0) {
+
+                if (stack.peek() < -asteroid) {
+                    stack.pop();
+                } else if (stack.peek() == -asteroid) {
+                    stack.pop();
+                    alive = false;
+                } else {
+                    alive = false;
+                }
+            }
+
+            if (alive)
+                stack.push(asteroid);
+        }
+
+        for (int x : stack)
+            System.out.print(x + " ");
+
+        sc.close();
+    }
+}
