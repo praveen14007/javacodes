@@ -1,0 +1,84 @@
+import java.util.*;
+
+public class _207_DijkstraAlgorithm {
+    static class Edge {
+        int node, weight;
+
+        Edge(int node, int weight) {
+            this.node = node;
+            this.weight = weight;
+        }
+    }
+
+    static class Pair {
+        int node, distance;
+
+        Pair(int node, int distance) {
+            this.node = node;
+            this.distance = distance;
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int v = sc.nextInt();
+        int e = sc.nextInt();
+
+        ArrayList<ArrayList<Edge>> graph = new ArrayList<>();
+
+        for (int i = 0; i < v; i++)
+            graph.add(new ArrayList<>());
+
+        for (int i = 0; i < e; i++) {
+            int u = sc.nextInt();
+            int w = sc.nextInt();
+            int weight = sc.nextInt();
+
+            if (weight < 0)
+                throw new IllegalArgumentException(
+                    "Dijkstra requires non-negative weights");
+
+            graph.get(u).add(new Edge(w, weight));
+            graph.get(w).add(new Edge(u, weight));
+        }
+
+        int start = sc.nextInt();
+
+        int[] dist = new int[v];
+        Arrays.fill(dist, Integer.MAX_VALUE);
+
+        PriorityQueue<Pair> pq =
+            new PriorityQueue<>((a, b) ->
+                Integer.compare(a.distance, b.distance));
+
+        dist[start] = 0;
+        pq.add(new Pair(start, 0));
+
+        while (!pq.isEmpty()) {
+            Pair current = pq.poll();
+
+            int node = current.node;
+
+            if (current.distance != dist[node])
+                continue;
+
+            for (Edge edge : graph.get(node)) {
+                int next = edge.node;
+                int newDist = dist[node] + edge.weight;
+
+                if (newDist < dist[next]) {
+                    dist[next] = newDist;
+                    pq.add(new Pair(next, newDist));
+                }
+            }
+        }
+
+        for (int i = 0; i < v; i++) {
+            System.out.println(i + " : " +
+                (dist[i] == Integer.MAX_VALUE ? "INF" : dist[i]));
+        }
+
+        sc.close();
+    }
+}
