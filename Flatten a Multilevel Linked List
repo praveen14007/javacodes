@@ -1,0 +1,61 @@
+import java.util.*;
+
+public class _268_FlattenLinkedList {
+    static class Node {
+        int data;
+        Node next, child;
+
+        Node(int data) {
+            this.data = data;
+        }
+    }
+
+    static Node flatten(Node head) {
+        if (head == null)
+            return null;
+
+        Node current = head;
+
+        while (current != null) {
+            if (current.child != null) {
+                Node next = current.next;
+                Node child = flatten(current.child);
+
+                current.next = child;
+                current.child = null;
+
+                Node tail = child;
+
+                while (tail.next != null)
+                    tail = tail.next;
+
+                tail.next = next;
+            }
+
+            current = current.next;
+        }
+
+        return head;
+    }
+
+    public static void main(String[] args) {
+        // Example multilevel list:
+        // 1 -> 2 -> 3
+        //      |
+        //      4 -> 5
+
+        Node head = new Node(1);
+        head.next = new Node(2);
+        head.next.next = new Node(3);
+
+        head.next.child = new Node(4);
+        head.next.child.next = new Node(5);
+
+        head = flatten(head);
+
+        while (head != null) {
+            System.out.print(head.data + " ");
+            head = head.next;
+        }
+    }
+}
