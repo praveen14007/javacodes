@@ -1,0 +1,22 @@
+import java.util.*;
+
+public class EggDropping {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int eggs = sc.nextInt();
+        int floors = sc.nextInt();
+
+        long[] dp = new long[eggs + 1];
+        int moves = 0;
+
+        while (dp[eggs] < floors) {
+            moves++;
+
+            for (int e = eggs; e >= 1; e--)
+                dp[e] = dp[e] + dp[e - 1] + 1;
+        }
+
+        System.out.println(moves);
+    }
+}
