@@ -1,0 +1,89 @@
+import java.util.*;
+
+public class _282_RightSideView {
+
+    static class Node {
+        int data;
+        Node left, right;
+
+        Node(int data) {
+            this.data = data;
+        }
+    }
+
+    static Node buildTree(Scanner sc, int n) {
+        if (n == 0)
+            return null;
+
+        int value = sc.nextInt();
+
+        if (value == -1)
+            return null;
+
+        Node root = new Node(value);
+        Queue<Node> q = new LinkedList<>();
+        q.add(root);
+
+        int count = 1;
+
+        while (!q.isEmpty() && count < n) {
+            Node current = q.poll();
+
+            int left = sc.nextInt();
+            count++;
+
+            if (left != -1) {
+                current.left = new Node(left);
+                q.add(current.left);
+            }
+
+            if (count < n) {
+                int right = sc.nextInt();
+                count++;
+
+                if (right != -1) {
+                    current.right = new Node(right);
+                    q.add(current.right);
+                }
+            }
+        }
+
+        return root;
+    }
+
+    static void rightView(Node root) {
+        if (root == null)
+            return;
+
+        Queue<Node> q = new LinkedList<>();
+        q.add(root);
+
+        while (!q.isEmpty()) {
+            int size = q.size();
+
+            for (int i = 0; i < size; i++) {
+                Node current = q.poll();
+
+                if (i == size - 1)
+                    System.out.print(current.data + " ");
+
+                if (current.left != null)
+                    q.add(current.left);
+
+                if (current.right != null)
+                    q.add(current.right);
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        Node root = buildTree(sc, n);
+
+        rightView(root);
+
+        sc.close();
+    }
+}
