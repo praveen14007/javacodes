@@ -1,0 +1,94 @@
+import java.util.*;
+
+public class _291_PrimMST {
+
+    static class Edge {
+        int vertex, weight;
+
+        Edge(int vertex, int weight) {
+            this.vertex = vertex;
+            this.weight = weight;
+        }
+    }
+
+    static class Pair implements Comparable<Pair> {
+        int vertex, weight, parent;
+
+        Pair(int vertex, int weight, int parent) {
+            this.vertex = vertex;
+            this.weight = weight;
+            this.parent = parent;
+        }
+
+        public int compareTo(Pair other) {
+            return Integer.compare(this.weight, other.weight);
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int m = sc.nextInt();
+
+        List<List<Edge>> graph = new ArrayList<>();
+
+        for (int i = 0; i < n; i++)
+            graph.add(new ArrayList<>());
+
+        for (int i = 0; i < m; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+            int w = sc.nextInt();
+
+            graph.get(u).add(new Edge(v, w));
+            graph.get(v).add(new Edge(u, w));
+        }
+
+        boolean[] visited = new boolean[n];
+
+        PriorityQueue<Pair> pq = new PriorityQueue<>();
+
+        pq.add(new Pair(0, 0, -1));
+
+        long totalWeight = 0;
+        int count = 0;
+
+        while (!pq.isEmpty()) {
+            Pair current = pq.poll();
+
+            int u = current.vertex;
+
+            if (visited[u])
+                continue;
+
+            visited[u] = true;
+            totalWeight += current.weight;
+            count++;
+
+            if (current.parent != -1) {
+                System.out.println(
+                        current.parent + " - " + u +
+                        " : " + current.weight
+                );
+            }
+
+            for (Edge edge : graph.get(u)) {
+                if (!visited[edge.vertex]) {
+                    pq.add(new Pair(
+                            edge.vertex,
+                            edge.weight,
+                            u
+                    ));
+                }
+            }
+        }
+
+        if (count == n)
+            System.out.println("MST Weight: " + totalWeight);
+        else
+            System.out.println("MST does not exist: graph is disconnected.");
+
+        sc.close();
+    }
+}
