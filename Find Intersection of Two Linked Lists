@@ -1,0 +1,66 @@
+import java.util.*;
+
+public class _261_IntersectionOfLinkedLists {
+    static class Node {
+        int data;
+        Node next;
+
+        Node(int data) {
+            this.data = data;
+        }
+    }
+
+    static Node intersection(Node a, Node b) {
+        Node p = a;
+        Node q = b;
+
+        while (p != q) {
+            p = (p == null) ? b : p.next;
+            q = (q == null) ? a : q.next;
+        }
+
+        return p;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        Node headA = null, tailA = null;
+
+        for (int i = 0; i < n; i++) {
+            Node node = new Node(sc.nextInt());
+
+            if (headA == null)
+                headA = tailA = node;
+            else {
+                tailA.next = node;
+                tailA = node;
+            }
+        }
+
+        int m = sc.nextInt();
+        Node headB = null, tailB = null;
+
+        for (int i = 0; i < m; i++) {
+            Node node = new Node(sc.nextInt());
+
+            if (headB == null)
+                headB = tailB = node;
+            else {
+                tailB.next = node;
+                tailB = node;
+            }
+        }
+
+        // This input creates two separate lists.
+        // Therefore, they do not share any node.
+        Node result = intersection(headA, headB);
+
+        System.out.println(
+            result == null ? "No Intersection" : result.data
+        );
+
+        sc.close();
+    }
+}
