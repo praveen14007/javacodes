@@ -1,0 +1,72 @@
+import java.util.*;
+
+public class _262_RemoveNthFromEnd {
+    static class Node {
+        int data;
+        Node next;
+
+        Node(int data) {
+            this.data = data;
+        }
+    }
+
+    static Node removeNth(Node head, int n) {
+        Node dummy = new Node(0);
+        dummy.next = head;
+
+        Node first = dummy;
+        Node second = dummy;
+
+        for (int i = 0; i <= n; i++) {
+            if (first == null)
+                return head;
+
+            first = first.next;
+        }
+
+        while (first != null) {
+            first = first.next;
+            second = second.next;
+        }
+
+        second.next = second.next.next;
+
+        return dummy.next;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int size = sc.nextInt();
+
+        Node head = null, tail = null;
+
+        for (int i = 0; i < size; i++) {
+            Node node = new Node(sc.nextInt());
+
+            if (head == null)
+                head = tail = node;
+            else {
+                tail.next = node;
+                tail = node;
+            }
+        }
+
+        int n = sc.nextInt();
+
+        if (n <= 0) {
+            System.out.println("Invalid n");
+            sc.close();
+            return;
+        }
+
+        head = removeNth(head, n);
+
+        while (head != null) {
+            System.out.print(head.data + " ");
+            head = head.next;
+        }
+
+        sc.close();
+    }
+}
