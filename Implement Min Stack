@@ -1,0 +1,67 @@
+import java.util.*;
+
+public class _273_MinStack {
+    static class MinStack {
+        Stack<Integer> stack = new Stack<>();
+        Stack<Integer> minStack = new Stack<>();
+
+        void push(int value) {
+            stack.push(value);
+
+            if (minStack.isEmpty() ||
+                value <= minStack.peek()) {
+                minStack.push(value);
+            }
+        }
+
+        void pop() {
+            if (stack.isEmpty())
+                return;
+
+            int value = stack.pop();
+
+            if (value == minStack.peek())
+                minStack.pop();
+        }
+
+        int top() {
+            return stack.isEmpty() ? -1 : stack.peek();
+        }
+
+        int getMin() {
+            return minStack.isEmpty() ? -1 : minStack.peek();
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        MinStack ms = new MinStack();
+
+        int operations = sc.nextInt();
+
+        for (int i = 0; i < operations; i++) {
+            String operation = sc.next();
+
+            switch (operation) {
+                case "PUSH":
+                    ms.push(sc.nextInt());
+                    break;
+
+                case "POP":
+                    ms.pop();
+                    break;
+
+                case "TOP":
+                    System.out.println(ms.top());
+                    break;
+
+                case "MIN":
+                    System.out.println(ms.getMin());
+                    break;
+            }
+        }
+
+        sc.close();
+    }
+}
