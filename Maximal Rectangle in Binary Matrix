@@ -1,0 +1,56 @@
+import java.util.*;
+
+public class _280_MaximalRectangle {
+
+    static int largestHistogram(int[] heights) {
+        Stack<Integer> stack = new Stack<>();
+        int maxArea = 0;
+        int n = heights.length;
+
+        for (int i = 0; i <= n; i++) {
+            int current = (i == n) ? 0 : heights[i];
+
+            while (!stack.isEmpty() &&
+                   heights[stack.peek()] > current) {
+
+                int height = heights[stack.pop()];
+                int width = stack.isEmpty()
+                        ? i
+                        : i - stack.peek() - 1;
+
+                maxArea = Math.max(maxArea, height * width);
+            }
+
+            if (i < n)
+                stack.push(i);
+        }
+
+        return maxArea;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int rows = sc.nextInt();
+        int cols = sc.nextInt();
+
+        int[] heights = new int[cols];
+        int maxArea = 0;
+
+        for (int i = 0; i < rows; i++) {
+            for (int j = 0; j < cols; j++) {
+                int value = sc.nextInt();
+
+                heights[j] = value == 1
+                        ? heights[j] + 1
+                        : 0;
+            }
+
+            maxArea = Math.max(maxArea, largestHistogram(heights));
+        }
+
+        System.out.println(maxArea);
+
+        sc.close();
+    }
+}
