@@ -1,0 +1,37 @@
+import java.util.*;
+
+public class _303_MedianFromStream {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        PriorityQueue<Integer> small =
+                new PriorityQueue<>(Collections.reverseOrder());
+
+        PriorityQueue<Integer> large = new PriorityQueue<>();
+
+        int n = sc.nextInt();
+
+        for (int i = 0; i < n; i++) {
+            int x = sc.nextInt();
+
+            if (small.isEmpty() || x <= small.peek())
+                small.offer(x);
+            else
+                large.offer(x);
+
+            if (small.size() > large.size() + 1)
+                large.offer(small.poll());
+
+            if (large.size() > small.size())
+                small.offer(large.poll());
+
+            double median = small.size() == large.size()
+                    ? ((long) small.peek() + large.peek()) / 2.0
+                    : small.peek();
+
+            System.out.println(median);
+        }
+
+        sc.close();
+    }
+}
