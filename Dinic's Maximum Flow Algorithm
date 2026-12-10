@@ -1,0 +1,106 @@
+import java.util.*;
+
+public class DinicMaximumFlow {
+    static class Edge {
+        int to, rev;
+        long cap;
+
+        Edge(int to, int rev, long cap) {
+            this.to = to;
+            this.rev = rev;
+            this.cap = cap;
+        }
+    }
+
+    static List<Edge>[] graph;
+    static int[] level, ptr;
+
+    static void addEdge(int u, int v, long cap) {
+        Edge a = new Edge(v, graph[v].size(), cap);
+        Edge b = new Edge(u, graph[u].size(), 0);
+
+        graph[u].add(a);
+        graph[v].add(b);
+    }
+
+    static boolean bfs(int s, int t) {
+        Arrays.fill(level, -1);
+
+        Queue<Integer> q = new ArrayDeque<>();
+        q.add(s);
+        level[s] = 0;
+
+        while (!q.isEmpty()) {
+            int u = q.poll();
+
+            for (Edge e : graph[u]) {
+                if (e.cap > 0 && level[e.to] == -1) {
+                    level[e.to] = level[u] + 1;
+                    q.add(e.to);
+                }
+            }
+        }
+
+        return level[t] != -1;
+    }
+
+    static long dfs(int u, int t, long pushed) {
+        if (pushed == 0) return 0;
+        if (u == t) return pushed;
+
+        for (; ptr[u] < graph[u].size(); ptr[u]++) {
+            Edge e = graph[u].get(ptr[u]);
+
+            if (e.cap <= 0 || level[e.to] != level[u] + 1)
+                continue;
+
+            long tr = dfs(e.to, t, Math.min(pushed, e.cap));
+
+            if (tr == 0) continue;
+
+            e.cap -= tr;
+            graph[e.to].get(e.rev).cap += tr;
+
+            return tr;
+        }
+
+        return 0;
+    }
+
+    static long maxFlow(int s, int t) {
+        long flow = 0;
+
+        while (bfs(s, t)) {
+            Arrays.fill(ptr, 0);
+
+            long pushed;
+
+            while ((pushed = dfs(s, t, Long.MAX_VALUE)) > 0)
+                flow += pushed;
+        }
+
+        return flow;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int m = sc.nextInt();
+
+        graph = new ArrayList[n];
+        level = new int[n];
+        ptr = new int[n];
+
+        for (int i = 0; i < n; i++)
+            graph[i] = new ArrayList<>();
+
+        for (int i = 0; i < m; i++)
+            addEdge(sc.nextInt(), sc.nextInt(), sc.nextLong());
+
+        int s = sc.nextInt();
+        int t = sc.nextInt();
+
+        System.out.println(maxFlow(s, t));
+    }
+}
