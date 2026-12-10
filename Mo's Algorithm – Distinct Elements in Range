@@ -1,0 +1,100 @@
+import java.util.*;
+
+public class MoDistinctElements {
+    static class Query {
+        int l, r, index;
+
+        Query(int l, int r, int index) {
+            this.l = l;
+            this.r = r;
+            this.index = index;
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            arr[i] = sc.nextInt();
+        }
+
+        int[] sorted = arr.clone();
+        Arrays.sort(sorted);
+
+        Map<Integer, Integer> map = new HashMap<>();
+        int id = 0;
+
+        for (int value : sorted) {
+            if (!map.containsKey(value)) {
+                map.put(value, id++);
+            }
+        }
+
+        int[] compressed = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            compressed[i] = map.get(arr[i]);
+        }
+
+        int q = sc.nextInt();
+        Query[] queries = new Query[q];
+
+        for (int i = 0; i < q; i++) {
+            queries[i] = new Query(
+                sc.nextInt(),
+                sc.nextInt(),
+                i
+            );
+        }
+
+        int block = Math.max(1, (int) Math.sqrt(n));
+
+        Arrays.sort(queries, (a, b) -> {
+            int x = a.l / block;
+            int y = b.l / block;
+
+            if (x != y) return Integer.compare(x, y);
+
+            return x % 2 == 0
+                    ? Integer.compare(a.r, b.r)
+                    : Integer.compare(b.r, a.r);
+        });
+
+        int[] freq = new int[id];
+        int[] answer = new int[q];
+
+        int left = 0, right = -1;
+        int distinct = 0;
+
+        for (Query query : queries) {
+            while (left > query.l) {
+                int x = compressed[--left];
+                if (freq[x]++ == 0) distinct++;
+            }
+
+            while (right < query.r) {
+                int x = compressed[++right];
+                if (freq[x]++ == 0) distinct++;
+            }
+
+            while (left < query.l) {
+                int x = compressed[left++];
+                if (--freq[x] == 0) distinct--;
+            }
+
+            while (right > query.r) {
+                int x = compressed[right--];
+                if (--freq[x] == 0) distinct--;
+            }
+
+            answer[query.index] = distinct;
+        }
+
+        for (int value : answer) {
+            System.out.println(value);
+        }
+    }
+}
