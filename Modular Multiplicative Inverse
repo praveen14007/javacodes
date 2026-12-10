@@ -1,0 +1,22 @@
+import java.math.BigInteger;
+import java.util.Scanner;
+
+public class ModularInverse {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        BigInteger a = sc.nextBigInteger();
+        BigInteger m = sc.nextBigInteger();
+
+        if (m.compareTo(BigInteger.ONE) <= 0) {
+            System.out.println("Modulus must be greater than 1.");
+            return;
+        }
+
+        if (!a.gcd(m).equals(BigInteger.ONE)) {
+            System.out.println("Modular inverse does not exist.");
+        } else {
+            System.out.println(a.mod(m).modInverse(m));
+        }
+    }
+}
