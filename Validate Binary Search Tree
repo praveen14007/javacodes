@@ -1,0 +1,36 @@
+import java.util.*;
+
+public class ValidateBST {
+    static class Node {
+        int val;
+        Node left, right;
+
+        Node(int val) {
+            this.val = val;
+        }
+    }
+
+    static boolean valid(Node root, long min, long max) {
+        if (root == null) return true;
+
+        if (root.val <= min || root.val >= max)
+            return false;
+
+        return valid(root.left, min, root.val)
+            && valid(root.right, root.val, max);
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        Node root = new Node(10);
+        root.left = new Node(5);
+        root.right = new Node(15);
+        root.left.left = new Node(2);
+        root.left.right = new Node(7);
+
+        System.out.println(
+            valid(root, Long.MIN_VALUE, Long.MAX_VALUE)
+        );
+    }
+}
