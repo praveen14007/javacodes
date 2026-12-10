@@ -1,0 +1,109 @@
+import java.util.*;
+
+public class PersistentSegmentTree {
+    static class Node {
+        int sum;
+        Node left, right;
+    }
+
+    static Node[] roots;
+    static int[] values;
+
+    static Node update(Node old, int l, int r, int pos) {
+        Node cur = new Node();
+
+        if (old != null) {
+            cur.sum = old.sum;
+            cur.left = old.left;
+            cur.right = old.right;
+        }
+
+        cur.sum++;
+
+        if (l != r) {
+            int mid = (l + r) / 2;
+
+            if (pos <= mid) {
+                cur.left = update(cur.left, l, mid, pos);
+            } else {
+                cur.right = update(cur.right, mid + 1, r, pos);
+            }
+        }
+
+        return cur;
+    }
+
+    static int kth(Node before, Node after,
+                   int l, int r, int k) {
+
+        if (l == r) return l;
+
+        int leftBefore = before.left == null
+                ? 0 : before.left.sum;
+
+        int leftAfter = after.left == null
+                ? 0 : after.left.sum;
+
+        int count = leftAfter - leftBefore;
+
+        int mid = (l + r) / 2;
+
+        if (k <= count) {
+            return kth(before.left, after.left,
+                       l, mid, k);
+        }
+
+        return kth(before.right, after.right,
+                   mid + 1, r, k - count);
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+
+        int[] arr = new int[n];
+        values = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            arr[i] = sc.nextInt();
+            values[i] = arr[i];
+        }
+
+        Arrays.sort(values);
+
+        int[] unique = Arrays.stream(values).distinct().toArray();
+        int m = unique.length;
+
+        roots = new Node[n + 1];
+        roots[0] = new Node();
+
+        for (int i = 0; i < n; i++) {
+            int pos = Arrays.binarySearch(unique, arr[i]);
+
+            roots[i + 1] = update(
+                roots[i], 0, m - 1, pos
+            );
+        }
+
+        int left = sc.nextInt();
+        int right = sc.nextInt();
+        int k = sc.nextInt();
+
+        if (left < 0 || right >= n || left > right ||
+            k < 1 || k > right - left + 1) {
+            System.out.println("Invalid query");
+            return;
+        }
+
+        int index = kth(
+            roots[left],
+            roots[right + 1],
+            0,
+            m - 1,
+            k
+        );
+
+        System.out.println(unique[index]);
+    }
+}
