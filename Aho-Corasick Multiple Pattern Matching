@@ -1,0 +1,103 @@
+import java.util.*;
+
+public class AhoCorasick {
+    static class Node {
+        Node[] next = new Node[26];
+        Node fail;
+        List<String> output = new ArrayList<>();
+    }
+
+    static Node root = new Node();
+
+    static void insert(String word) {
+        Node cur = root;
+
+        for (char ch : word.toCharArray()) {
+            int index = ch - 'a';
+
+            if (cur.next[index] == null) {
+                cur.next[index] = new Node();
+            }
+
+            cur = cur.next[index];
+        }
+
+        cur.output.add(word);
+    }
+
+    static void build() {
+        Queue<Node> queue = new LinkedList<>();
+        root.fail = root;
+
+        for (int i = 0; i < 26; i++) {
+            if (root.next[i] != null) {
+                root.next[i].fail = root;
+                queue.add(root.next[i]);
+            }
+        }
+
+        while (!queue.isEmpty()) {
+            Node cur = queue.poll();
+
+            for (int i = 0; i < 26; i++) {
+                Node child = cur.next[i];
+
+                if (child == null) continue;
+
+                Node f = cur.fail;
+
+                while (f != root && f.next[i] == null) {
+                    f = f.fail;
+                }
+
+                if (f.next[i] != null) {
+                    child.fail = f.next[i];
+                } else {
+                    child.fail = root;
+                }
+
+                child.output.addAll(child.fail.output);
+                queue.add(child);
+            }
+        }
+    }
+
+    static void search(String text) {
+        Node cur = root;
+
+        for (int i = 0; i < text.length(); i++) {
+            int index = text.charAt(i) - 'a';
+
+            while (cur != root && cur.next[index] == null) {
+                cur = cur.fail;
+            }
+
+            if (cur.next[index] != null) {
+                cur = cur.next[index];
+            }
+
+            for (String word : cur.output) {
+                System.out.println(
+                    word + " found at index " +
+                    (i - word.length() + 1)
+                );
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        sc.nextLine();
+
+        for (int i = 0; i < n; i++) {
+            insert(sc.nextLine());
+        }
+
+        build();
+
+        String text = sc.nextLine();
+        search(text);
+    }
+}
