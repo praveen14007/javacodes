@@ -1,0 +1,58 @@
+import java.util.*;
+
+public class C482_SumOfDistances {
+    static List<Integer>[] graph;
+    static int[] size;
+    static long[] answer;
+    static int n;
+
+    static void dfs1(int u, int p, int depth) {
+        size[u] = 1;
+        answer[1] += depth;
+
+        for (int v : graph[u]) {
+            if (v != p) {
+                dfs1(v, u, depth + 1);
+                size[u] += size[v];
+            }
+        }
+    }
+
+    static void dfs2(int u, int p) {
+        for (int v : graph[u]) {
+            if (v != p) {
+                answer[v] = answer[u] + n - 2L * size[v];
+                dfs2(v, u);
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        n = sc.nextInt();
+
+        graph = new ArrayList[n + 1];
+        size = new int[n + 1];
+        answer = new long[n + 1];
+
+        for (int i = 1; i <= n; i++) {
+            graph[i] = new ArrayList<>();
+        }
+
+        for (int i = 0; i < n - 1; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+
+            graph[u].add(v);
+            graph[v].add(u);
+        }
+
+        dfs1(1, 0, 0);
+        dfs2(1, 0);
+
+        for (int i = 1; i <= n; i++) {
+            System.out.println("Node " + i + ": " + answer[i]);
+        }
+    }
+}
