@@ -1,0 +1,61 @@
+import java.util.*;
+
+public class SqrtDecomposition {
+    static long[] a, block;
+    static int blockSize, n;
+
+    static void update(int index, long value) {
+        int b = index / blockSize;
+
+        block[b] += value - a[index];
+        a[index] = value;
+    }
+
+    static long query(int l, int r) {
+        long sum = 0;
+
+        while (l <= r && l % blockSize != 0)
+            sum += a[l++];
+
+        while (l + blockSize - 1 <= r) {
+            sum += block[l / blockSize];
+            l += blockSize;
+        }
+
+        while (l <= r)
+            sum += a[l++];
+
+        return sum;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        n = sc.nextInt();
+        a = new long[n];
+
+        blockSize = Math.max(1, (int) Math.sqrt(n));
+        block = new long[(n + blockSize - 1) / blockSize];
+
+        for (int i = 0; i < n; i++) {
+            a[i] = sc.nextLong();
+            block[i / blockSize] += a[i];
+        }
+
+        int q = sc.nextInt();
+
+        while (q-- > 0) {
+            int type = sc.nextInt();
+
+            if (type == 1) {
+                int index = sc.nextInt();
+                long value = sc.nextLong();
+                update(index, value);
+            } else {
+                int l = sc.nextInt();
+                int r = sc.nextInt();
+                System.out.println(query(l, r));
+            }
+        }
+    }
+}
