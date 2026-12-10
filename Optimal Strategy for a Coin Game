@@ -1,0 +1,32 @@
+import java.util.Scanner;
+
+public class OptimalCoinGame {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        long[] coins = new long[n];
+
+        for (int i = 0; i < n; i++) {
+            coins[i] = sc.nextLong();
+        }
+
+        long[][] dp = new long[n][n];
+
+        for (int gap = 0; gap < n; gap++) {
+            for (int i = 0, j = gap; j < n; i++, j++) {
+
+                long x = (i + 2 <= j) ? dp[i + 2][j] : 0;
+                long y = (i + 1 <= j - 1) ? dp[i + 1][j - 1] : 0;
+                long z = (i <= j - 2) ? dp[i][j - 2] : 0;
+
+                dp[i][j] = Math.max(
+                    coins[i] + Math.min(x, y),
+                    coins[j] + Math.min(y, z)
+                );
+            }
+        }
+
+        System.out.println(dp[0][n - 1]);
+    }
+}
