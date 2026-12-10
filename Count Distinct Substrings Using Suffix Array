@@ -1,0 +1,39 @@
+import java.util.*;
+
+public class DistinctSubstrings {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String s = sc.nextLine();
+
+        int n = s.length();
+
+        String[] suffixes = new String[n];
+
+        for (int i = 0; i < n; i++) {
+            suffixes[i] = s.substring(i);
+        }
+
+        Arrays.sort(suffixes);
+
+        long count = 0;
+
+        for (int i = 0; i < n; i++) {
+            int common = 0;
+
+            if (i > 0) {
+                String a = suffixes[i - 1];
+                String b = suffixes[i];
+
+                while (common < a.length() &&
+                       common < b.length() &&
+                       a.charAt(common) == b.charAt(common)) {
+                    common++;
+                }
+            }
+
+            count += suffixes[i].length() - common;
+        }
+
+        System.out.println(count);
+    }
+}
