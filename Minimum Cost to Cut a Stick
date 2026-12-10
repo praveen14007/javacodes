@@ -1,0 +1,38 @@
+import java.util.*;
+
+public class C504_MinCostCutStick {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int length = sc.nextInt();
+        int c = sc.nextInt();
+
+        int[] cuts = new int[c + 2];
+        cuts[0] = 0;
+        cuts[c + 1] = length;
+
+        for (int i = 1; i <= c; i++)
+            cuts[i] = sc.nextInt();
+
+        Arrays.sort(cuts);
+
+        int[][] dp = new int[c + 2][c + 2];
+
+        for (int len = 2; len <= c + 1; len++) {
+            for (int i = 0; i + len <= c + 1; i++) {
+                int j = i + len;
+                dp[i][j] = Integer.MAX_VALUE;
+
+                for (int k = i + 1; k < j; k++) {
+                    dp[i][j] = Math.min(dp[i][j],
+                            cuts[j] - cuts[i] + dp[i][k] + dp[k][j]);
+                }
+
+                if (dp[i][j] == Integer.MAX_VALUE)
+                    dp[i][j] = 0;
+            }
+        }
+
+        System.out.println(dp[0][c + 1]);
+    }
+}
