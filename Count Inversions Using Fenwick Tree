@@ -1,0 +1,60 @@
+import java.util.*;
+
+public class InversionsFenwick {
+    static long[] bit;
+
+    static void update(int index, int n) {
+        while (index <= n) {
+            bit[index]++;
+            index += index & -index;
+        }
+    }
+
+    static long query(int index) {
+        long sum = 0;
+
+        while (index > 0) {
+            sum += bit[index];
+            index -= index & -index;
+        }
+
+        return sum;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            arr[i] = sc.nextInt();
+        }
+
+        int[] sorted = arr.clone();
+        Arrays.sort(sorted);
+
+        Map<Integer, Integer> rank = new HashMap<>();
+        int id = 0;
+
+        for (int value : sorted) {
+            if (!rank.containsKey(value)) {
+                rank.put(value, ++id);
+            }
+        }
+
+        bit = new long[id + 1];
+
+        long inversions = 0;
+
+        for (int value : arr) {
+            int r = rank.get(value);
+
+            inversions += query(id) - query(r);
+
+            update(r, id);
+        }
+
+        System.out.println(inversions);
+    }
+}
