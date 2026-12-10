@@ -1,0 +1,68 @@
+import java.util.*;
+
+public class MosAlgorithm {
+    static class Query {
+        int l, r, index;
+
+        Query(int l, int r, int index) {
+            this.l = l;
+            this.r = r;
+            this.index = index;
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            arr[i] = sc.nextInt();
+        }
+
+        int q = sc.nextInt();
+        Query[] queries = new Query[q];
+
+        for (int i = 0; i < q; i++) {
+            queries[i] = new Query(
+                sc.nextInt(),
+                sc.nextInt(),
+                i
+            );
+        }
+
+        int block = Math.max(1, (int) Math.sqrt(n));
+
+        Arrays.sort(queries, (a, b) -> {
+            int blockA = a.l / block;
+            int blockB = b.l / block;
+
+            if (blockA != blockB) {
+                return Integer.compare(blockA, blockB);
+            }
+
+            return (blockA % 2 == 0)
+                    ? Integer.compare(a.r, b.r)
+                    : Integer.compare(b.r, a.r);
+        });
+
+        long[] answers = new long[q];
+
+        int left = 0, right = -1;
+        long sum = 0;
+
+        for (Query query : queries) {
+            while (left > query.l) sum += arr[--left];
+            while (right < query.r) sum += arr[++right];
+            while (left < query.l) sum -= arr[left++];
+            while (right > query.r) sum -= arr[right--];
+
+            answers[query.index] = sum;
+        }
+
+        for (long answer : answers) {
+            System.out.println(answer);
+        }
+    }
+}
