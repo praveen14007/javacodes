@@ -1,0 +1,48 @@
+import java.util.*;
+
+public class C485_TreeIndependentSet {
+    static List<Integer>[] graph;
+    static long[] include, exclude;
+
+    static void dfs(int u, int p) {
+        include[u] = 1;
+        exclude[u] = 0;
+
+        for (int v : graph[u]) {
+            if (v == p) continue;
+
+            dfs(v, u);
+
+            include[u] += exclude[v];
+            exclude[u] += Math.max(include[v], exclude[v]);
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+
+        graph = new ArrayList[n + 1];
+        include = new long[n + 1];
+        exclude = new long[n + 1];
+
+        for (int i = 1; i <= n; i++) {
+            graph[i] = new ArrayList<>();
+        }
+
+        for (int i = 0; i < n - 1; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+
+            graph[u].add(v);
+            graph[v].add(u);
+        }
+
+        dfs(1, 0);
+
+        System.out.println(
+            Math.max(include[1], exclude[1])
+        );
+    }
+}
