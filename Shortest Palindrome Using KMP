@@ -1,0 +1,45 @@
+import java.util.Scanner;
+
+public class ShortestPalindrome {
+    static int[] lps(String s) {
+        int[] pi = new int[s.length()];
+
+        for (int i = 1; i < s.length(); i++) {
+            int j = pi[i - 1];
+
+            while (j > 0 && s.charAt(i) != s.charAt(j)) {
+                j = pi[j - 1];
+            }
+
+            if (s.charAt(i) == s.charAt(j)) {
+                j++;
+            }
+
+            pi[i] = j;
+        }
+
+        return pi;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String s = sc.nextLine();
+
+        String rev = new StringBuilder(s).reverse().toString();
+
+        String combined = s + "#" + rev;
+
+        int[] pi = lps(combined);
+
+        int longestPrefix = pi[pi.length - 1];
+
+        String remaining = s.substring(longestPrefix);
+
+        String answer = new StringBuilder(remaining)
+                .reverse()
+                .append(s)
+                .toString();
+
+        System.out.println(answer);
+    }
+}
