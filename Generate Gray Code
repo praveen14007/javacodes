@@ -1,0 +1,26 @@
+import java.util.Scanner;
+
+public class GrayCode {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+
+        if (n < 0 || n > 30) {
+            System.out.println("Enter n between 0 and 30");
+            return;
+        }
+
+        int limit = 1 << n;
+
+        for (int i = 0; i < limit; i++) {
+            int gray = i ^ (i >> 1);
+
+            System.out.println(
+                String.format("%" + n + "s",
+                    Integer.toBinaryString(gray))
+                    .replace(' ', '0')
+            );
+        }
+    }
+}
