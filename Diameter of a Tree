@@ -1,0 +1,58 @@
+import java.util.*;
+
+public class C481_TreeDiameter {
+    static List<Integer>[] graph;
+
+    static int[] bfs(int start, int n) {
+        int[] dist = new int[n + 1];
+        Arrays.fill(dist, -1);
+
+        Queue<Integer> queue = new LinkedList<>();
+        queue.add(start);
+        dist[start] = 0;
+
+        int farthest = start;
+
+        while (!queue.isEmpty()) {
+            int u = queue.poll();
+
+            if (dist[u] > dist[farthest]) {
+                farthest = u;
+            }
+
+            for (int v : graph[u]) {
+                if (dist[v] == -1) {
+                    dist[v] = dist[u] + 1;
+                    queue.add(v);
+                }
+            }
+        }
+
+        return new int[]{farthest, dist[farthest]};
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+
+        graph = new ArrayList[n + 1];
+
+        for (int i = 1; i <= n; i++) {
+            graph[i] = new ArrayList<>();
+        }
+
+        for (int i = 0; i < n - 1; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+
+            graph[u].add(v);
+            graph[v].add(u);
+        }
+
+        int endpoint = bfs(1, n)[0];
+        int diameter = bfs(endpoint, n)[1];
+
+        System.out.println("Diameter: " + diameter);
+    }
+}
