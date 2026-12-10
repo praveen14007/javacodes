@@ -1,0 +1,105 @@
+import java.util.*;
+
+public class C487_UndirectedEulerPath {
+    static class Edge {
+        int to, id;
+
+        Edge(int to, int id) {
+            this.to = to;
+            this.id = id;
+        }
+    }
+
+    static List<Edge>[] graph;
+    static boolean[] used;
+    static int[] index;
+
+    static List<Integer> findPath(int start) {
+        List<Integer> path = new ArrayList<>();
+        Stack<Integer> stack = new Stack<>();
+
+        stack.push(start);
+
+        while (!stack.isEmpty()) {
+            int u = stack.peek();
+
+            while (index[u] < graph[u].size() &&
+                   used[graph[u].get(index[u]).id]) {
+                index[u]++;
+            }
+
+            if (index[u] == graph[u].size()) {
+                path.add(stack.pop());
+            } else {
+                Edge e = graph[u].get(index[u]++);
+                if (!used[e.id]) {
+                    used[e.id] = true;
+                    stack.push(e.to);
+                }
+            }
+        }
+
+        Collections.reverse(path);
+        return path;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int m = sc.nextInt();
+
+        graph = new ArrayList[n + 1];
+        used = new boolean[m];
+        index = new int[n + 1];
+
+        for (int i = 1; i <= n; i++) {
+            graph[i] = new ArrayList<>();
+        }
+
+        int[] degree = new int[n + 1];
+
+        for (int i = 0; i < m; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+
+            graph[u].add(new Edge(v, i));
+            graph[v].add(new Edge(u, i));
+
+            degree[u]++;
+            degree[v]++;
+        }
+
+        int start = -1;
+        int odd = 0;
+
+        for (int i = 1; i <= n; i++) {
+            if (degree[i] % 2 == 1) {
+                odd++;
+                start = i;
+            }
+
+            if (start == -1 && degree[i] > 0) {
+                start = i;
+            }
+        }
+
+        if (odd != 0 && odd != 2) {
+            System.out.println("Eulerian path does not exist");
+            return;
+        }
+
+        if (start == -1) {
+            System.out.println("No edges");
+            return;
+        }
+
+        List<Integer> path = findPath(start);
+
+        if (path.size() != m + 1) {
+            System.out.println("Graph is disconnected");
+        } else {
+            System.out.println(path);
+        }
+    }
+}
