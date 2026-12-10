@@ -1,0 +1,61 @@
+import java.util.*;
+
+public class FirstGreaterElement {
+    static int[] tree;
+
+    static void build(int[] a, int node, int l, int r) {
+        if (l == r) {
+            tree[node] = a[l];
+            return;
+        }
+
+        int mid = (l + r) / 2;
+
+        build(a, node * 2, l, mid);
+        build(a, node * 2 + 1, mid + 1, r);
+
+        tree[node] = Math.max(tree[node * 2],
+                              tree[node * 2 + 1]);
+    }
+
+    static int find(int node, int l, int r,
+                    int start, int x) {
+
+        if (r < start || tree[node] <= x) {
+            return -1;
+        }
+
+        if (l == r) return l;
+
+        int mid = (l + r) / 2;
+
+        int answer = find(node * 2, l, mid, start, x);
+
+        if (answer == -1) {
+            answer = find(node * 2 + 1,
+                          mid + 1, r, start, x);
+        }
+
+        return answer;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] a = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            a[i] = sc.nextInt();
+        }
+
+        tree = new int[4 * n];
+
+        build(a, 1, 0, n - 1);
+
+        int start = sc.nextInt();
+        int x = sc.nextInt();
+
+        System.out.println(find(1, 0, n - 1, start, x));
+    }
+}
