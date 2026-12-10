@@ -1,0 +1,39 @@
+import java.util.*;
+
+public class MaxSubarrayLengthConstraints {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int L = sc.nextInt();
+        int R = sc.nextInt();
+
+        long[] prefix = new long[n + 1];
+
+        for (int i = 0; i < n; i++)
+            prefix[i + 1] = prefix[i] + sc.nextLong();
+
+        Deque<Integer> dq = new ArrayDeque<>();
+
+        long answer = Long.MIN_VALUE;
+
+        for (int i = L; i <= n; i++) {
+            int add = i - L;
+
+            while (!dq.isEmpty() &&
+                   prefix[dq.peekLast()] >= prefix[add])
+                dq.pollLast();
+
+            dq.addLast(add);
+
+            while (!dq.isEmpty() && dq.peekFirst() < i - R)
+                dq.pollFirst();
+
+            answer = Math.max(
+                answer, prefix[i] - prefix[dq.peekFirst()]
+            );
+        }
+
+        System.out.println(answer);
+    }
+}
