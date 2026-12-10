@@ -1,0 +1,67 @@
+import java.util.*;
+
+public class MaximumXORTrie {
+    static class Node {
+        Node[] child = new Node[2];
+    }
+
+    static Node root = new Node();
+
+    static void insert(int num) {
+        Node cur = root;
+
+        for (int i = 31; i >= 0; i--) {
+            int bit = (num >>> i) & 1;
+
+            if (cur.child[bit] == null)
+                cur.child[bit] = new Node();
+
+            cur = cur.child[bit];
+        }
+    }
+
+    static int query(int num) {
+        Node cur = root;
+        int result = 0;
+
+        for (int i = 31; i >= 0; i--) {
+            int bit = (num >>> i) & 1;
+            int opposite = bit ^ 1;
+
+            if (cur.child[opposite] != null) {
+                result |= (1 << i);
+                cur = cur.child[opposite];
+            } else {
+                cur = cur.child[bit];
+            }
+        }
+
+        return result;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] a = new int[n];
+
+        for (int i = 0; i < n; i++)
+            a[i] = sc.nextInt();
+
+        if (n < 2) {
+            System.out.println(0);
+            return;
+        }
+
+        insert(a[0]);
+
+        int answer = 0;
+
+        for (int i = 1; i < n; i++) {
+            answer = Math.max(answer, query(a[i]));
+            insert(a[i]);
+        }
+
+        System.out.println(answer);
+    }
+}
