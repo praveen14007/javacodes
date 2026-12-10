@@ -1,0 +1,64 @@
+import java.util.*;
+
+public class C497_MaximumClique {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int m = sc.nextInt();
+
+        if (n < 0 || n > 25) {
+            System.out.println("Use at most 25 vertices");
+            return;
+        }
+
+        boolean[][] graph = new boolean[n][n];
+
+        for (int i = 0; i < m; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+
+            graph[u][v] = true;
+            graph[v][u] = true;
+        }
+
+        int bestMask = 0;
+        int bestSize = 0;
+
+        for (int mask = 1; mask < (1 << n); mask++) {
+            int count = Integer.bitCount(mask);
+
+            if (count <= bestSize) continue;
+
+            boolean clique = true;
+
+            for (int i = 0; i < n && clique; i++) {
+                if ((mask & (1 << i)) == 0) continue;
+
+                for (int j = i + 1; j < n; j++) {
+                    if ((mask & (1 << j)) != 0 &&
+                        !graph[i][j]) {
+                        clique = false;
+                        break;
+                    }
+                }
+            }
+
+            if (clique) {
+                bestSize = count;
+                bestMask = mask;
+            }
+        }
+
+        System.out.println("Maximum Clique Size: " + bestSize);
+        System.out.print("Vertices: ");
+
+        for (int i = 0; i < n; i++) {
+            if ((bestMask & (1 << i)) != 0) {
+                System.out.print(i + " ");
+            }
+        }
+
+        System.out.println();
+    }
+}
