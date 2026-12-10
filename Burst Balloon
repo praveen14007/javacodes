@@ -1,0 +1,31 @@
+import java.util.*;
+
+public class C503_BurstBalloons {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+
+        int[] a = new int[n + 2];
+        a[0] = a[n + 1] = 1;
+
+        for (int i = 1; i <= n; i++)
+            a[i] = sc.nextInt();
+
+        int[][] dp = new int[n + 2][n + 2];
+
+        for (int len = 1; len <= n; len++) {
+            for (int l = 1; l + len - 1 <= n; l++) {
+                int r = l + len - 1;
+
+                for (int k = l; k <= r; k++) {
+                    int coins = a[l - 1] * a[k] * a[r + 1]
+                            + dp[l][k - 1] + dp[k + 1][r];
+
+                    dp[l][r] = Math.max(dp[l][r], coins);
+                }
+            }
+        }
+
+        System.out.println(dp[1][n]);
+    }
+}
