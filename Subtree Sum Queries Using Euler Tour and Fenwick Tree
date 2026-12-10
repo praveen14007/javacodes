@@ -1,0 +1,83 @@
+import java.util.*;
+
+public class SubtreeSumQueries {
+    static List<Integer>[] graph;
+    static int[] tin, tout;
+    static long[] value, bit;
+    static int timer = 0;
+
+    static void update(int i, long delta) {
+        while (i < bit.length) {
+            bit[i] += delta;
+            i += i & -i;
+        }
+    }
+
+    static long prefix(int i) {
+        long sum = 0;
+
+        while (i > 0) {
+            sum += bit[i];
+            i -= i & -i;
+        }
+
+        return sum;
+    }
+
+    static void dfs(int u, int parent) {
+        tin[u] = ++timer;
+
+        for (int v : graph[u])
+            if (v != parent)
+                dfs(v, u);
+
+        tout[u] = timer;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+
+        graph = new ArrayList[n + 1];
+        tin = new int[n + 1];
+        tout = new int[n + 1];
+        value = new long[n + 1];
+        bit = new long[n + 2];
+
+        for (int i = 1; i <= n; i++) {
+            graph[i] = new ArrayList<>();
+            value[i] = sc.nextLong();
+        }
+
+        for (int i = 0; i < n - 1; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+
+            graph[u].add(v);
+            graph[v].add(u);
+        }
+
+        dfs(1, 0);
+
+        for (int i = 1; i <= n; i++)
+            update(tin[i], value[i]);
+
+        int q = sc.nextInt();
+
+        while (q-- > 0) {
+            int type = sc.nextInt();
+            int u = sc.nextInt();
+
+            if (type == 1) {
+                long newValue = sc.nextLong();
+                update(tin[u], newValue - value[u]);
+                value[u] = newValue;
+            } else {
+                System.out.println(
+                    prefix(tout[u]) - prefix(tin[u] - 1)
+                );
+            }
+        }
+    }
+}
