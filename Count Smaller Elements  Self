@@ -1,0 +1,59 @@
+import java.util.*;
+
+public class CountSmallerAfterSelf {
+    static int[] bit;
+
+    static void update(int i, int n) {
+        while (i <= n) {
+            bit[i]++;
+            i += i & -i;
+        }
+    }
+
+    static int query(int i) {
+        int sum = 0;
+
+        while (i > 0) {
+            sum += bit[i];
+            i -= i & -i;
+        }
+
+        return sum;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            arr[i] = sc.nextInt();
+        }
+
+        int[] sorted = arr.clone();
+        Arrays.sort(sorted);
+
+        Map<Integer, Integer> map = new HashMap<>();
+        int rank = 0;
+
+        for (int value : sorted) {
+            if (!map.containsKey(value)) {
+                map.put(value, ++rank);
+            }
+        }
+
+        bit = new int[rank + 1];
+
+        int[] answer = new int[n];
+
+        for (int i = n - 1; i >= 0; i--) {
+            int r = map.get(arr[i]);
+
+            answer[i] = query(r - 1);
+            update(r, rank);
+        }
+
+        System.out.println(Arrays.toString(answer));
+    }
+}
