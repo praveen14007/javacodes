@@ -1,0 +1,100 @@
+import java.util.*;
+
+public class C493_BipartiteVertexCover {
+    static List<Integer>[] graph;
+    static int[] match;
+    static boolean[] visited;
+
+    static boolean dfs(int u) {
+        for (int v : graph[u]) {
+            if (visited[v]) continue;
+
+            visited[v] = true;
+
+            if (match[v] == -1 || dfs(match[v])) {
+                match[v] = u;
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    static void alternating(int u, boolean[] leftSeen,
+                            boolean[] rightSeen) {
+        leftSeen[u] = true;
+
+        for (int v : graph[u]) {
+            if (match[v] == u || rightSeen[v]) continue;
+
+            rightSeen[v] = true;
+
+            if (match[v] != -1 && !leftSeen[match[v]]) {
+                alternating(match[v], leftSeen, rightSeen);
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int left = sc.nextInt();
+        int right = sc.nextInt();
+        int m = sc.nextInt();
+
+        graph = new ArrayList[left + 1];
+
+        for (int i = 1; i <= left; i++) {
+            graph[i] = new ArrayList<>();
+        }
+
+        for (int i = 0; i < m; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+
+            graph[u].add(v);
+        }
+
+        match = new int[right + 1];
+        Arrays.fill(match, -1);
+
+        int matching = 0;
+
+        for (int u = 1; u <= left; u++) {
+            visited = new boolean[right + 1];
+
+            if (dfs(u)) matching++;
+        }
+
+        boolean[] leftSeen = new boolean[left + 1];
+        boolean[] rightSeen = new boolean[right + 1];
+
+        for (int u = 1; u <= left; u++) {
+            boolean matched = false;
+
+            for (int v = 1; v <= right; v++) {
+                if (match[v] == u) {
+                    matched = true;
+                    break;
+                }
+            }
+
+            if (!matched) {
+                alternating(u, leftSeen, rightSeen);
+            }
+        }
+
+        System.out.println("Matching Size: " + matching);
+        System.out.println("Minimum Vertex Cover:");
+
+        for (int u = 1; u <= left; u++) {
+            if (!leftSeen[u]) System.out.print("L" + u + " ");
+        }
+
+        for (int v = 1; v <= right; v++) {
+            if (rightSeen[v]) System.out.print("R" + v + " ");
+        }
+
+        System.out.println();
+    }
+}
