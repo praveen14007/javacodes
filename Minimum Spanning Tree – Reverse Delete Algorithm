@@ -1,0 +1,79 @@
+import java.util.*;
+
+public class ReverseDeleteMST {
+    static class Edge {
+        int u, v, w;
+
+        Edge(int u, int v, int w) {
+            this.u = u;
+            this.v = v;
+            this.w = w;
+        }
+    }
+
+    static boolean connected(int n, List<Edge> edges) {
+        List<Integer>[] graph = new ArrayList[n];
+
+        for (int i = 0; i < n; i++)
+            graph[i] = new ArrayList<>();
+
+        for (Edge e : edges) {
+            graph[e.u].add(e.v);
+            graph[e.v].add(e.u);
+        }
+
+        boolean[] visited = new boolean[n];
+        Queue<Integer> q = new ArrayDeque<>();
+
+        q.add(0);
+        visited[0] = true;
+
+        int count = 0;
+
+        while (!q.isEmpty()) {
+            int u = q.poll();
+            count++;
+
+            for (int v : graph[u]) {
+                if (!visited[v]) {
+                    visited[v] = true;
+                    q.add(v);
+                }
+            }
+        }
+
+        return count == n;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int m = sc.nextInt();
+
+        List<Edge> edges = new ArrayList<>();
+
+        for (int i = 0; i < m; i++)
+            edges.add(new Edge(sc.nextInt(), sc.nextInt(), sc.nextInt()));
+
+        edges.sort((a, b) -> Integer.compare(b.w, a.w));
+
+        List<Edge> mst = new ArrayList<>(edges);
+
+        for (Edge e : edges) {
+            mst.remove(e);
+
+            if (!connected(n, mst))
+                mst.add(e);
+        }
+
+        int total = 0;
+
+        for (Edge e : mst) {
+            System.out.println(e.u + " - " + e.v + " : " + e.w);
+            total += e.w;
+        }
+
+        System.out.println("MST Weight: " + total);
+    }
+}
