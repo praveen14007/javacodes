@@ -1,0 +1,97 @@
+import java.util.*;
+
+public class BiconnectedComponents {
+    static class Edge {
+        int u, v;
+
+        Edge(int u, int v) {
+            this.u = u;
+            this.v = v;
+        }
+    }
+
+    static List<Integer>[] graph;
+    static int[] tin, low;
+    static boolean[] articulation;
+    static Stack<Edge> stack = new Stack<>();
+    static int timer = 0;
+
+    static void dfs(int u, int parent) {
+        tin[u] = low[u] = ++timer;
+        int children = 0;
+
+        for (int v : graph[u]) {
+            if (v == parent) continue;
+
+            if (tin[v] == 0) {
+                children++;
+                stack.push(new Edge(u, v));
+
+                dfs(v, u);
+
+                low[u] = Math.min(low[u], low[v]);
+
+                if (low[v] >= tin[u]) {
+                    if (parent != -1 || children > 1)
+                        articulation[u] = true;
+
+                    System.out.print("Component: ");
+
+                    while (!stack.isEmpty()) {
+                        Edge e = stack.pop();
+                        System.out.print("(" + e.u + "," + e.v + ") ");
+
+                        if (e.u == u && e.v == v)
+                            break;
+                    }
+
+                    System.out.println();
+                }
+            } else if (tin[v] < tin[u]) {
+                low[u] = Math.min(low[u], tin[v]);
+                stack.push(new Edge(u, v));
+            }
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int m = sc.nextInt();
+
+        graph = new ArrayList[n];
+
+        for (int i = 0; i < n; i++)
+            graph[i] = new ArrayList<>();
+
+        for (int i = 0; i < m; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+
+            graph[u].add(v);
+            graph[v].add(u);
+        }
+
+        tin = new int[n];
+        low = new int[n];
+        articulation = new boolean[n];
+
+        for (int i = 0; i < n; i++) {
+            if (tin[i] == 0) {
+                dfs(i, -1);
+
+                if (!stack.isEmpty()) {
+                    System.out.println("Remaining component: " + stack);
+                    stack.clear();
+                }
+            }
+        }
+
+        System.out.println("Articulation Points:");
+
+        for (int i = 0; i < n; i++)
+            if (articulation[i])
+                System.out.print(i + " ");
+    }
+}
