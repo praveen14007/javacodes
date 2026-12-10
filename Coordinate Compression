@@ -1,0 +1,35 @@
+import java.util.*;
+
+public class CoordinateCompression {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] a = new int[n];
+
+        int[] sorted = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            a[i] = sc.nextInt();
+            sorted[i] = a[i];
+        }
+
+        Arrays.sort(sorted);
+
+        Map<Integer, Integer> map = new HashMap<>();
+
+        int id = 0;
+
+        for (int x : sorted) {
+            if (!map.containsKey(x))
+                map.put(x, id++);
+        }
+
+        System.out.println("Compressed Array:");
+
+        for (int x : a)
+            System.out.print(map.get(x) + " ");
+
+        System.out.println("\nUnique Values: " + id);
+    }
+}
