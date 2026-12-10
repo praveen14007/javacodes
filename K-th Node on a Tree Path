@@ -1,0 +1,108 @@
+import java.util.*;
+
+public class C478_KthNodeOnPath {
+    static List<Integer>[] graph;
+    static int[][] up;
+    static int[] depth;
+    static int LOG;
+
+    static void dfs(int u, int p) {
+        up[u][0] = p;
+
+        for (int j = 1; j < LOG; j++) {
+            up[u][j] = up[up[u][j - 1]][j - 1];
+        }
+
+        for (int v : graph[u]) {
+            if (v != p) {
+                depth[v] = depth[u] + 1;
+                dfs(v, u);
+            }
+        }
+    }
+
+    static int jump(int u, int k) {
+        for (int j = 0; j < LOG; j++) {
+            if ((k & (1 << j)) != 0) {
+                u = up[u][j];
+            }
+        }
+
+        return u;
+    }
+
+    static int lca(int u, int v) {
+        if (depth[u] < depth[v]) {
+            int t = u;
+            u = v;
+            v = t;
+        }
+
+        u = jump(u, depth[u] - depth[v]);
+
+        if (u == v) return u;
+
+        for (int j = LOG - 1; j >= 0; j--) {
+            if (up[u][j] != up[v][j]) {
+                u = up[u][j];
+                v = up[v][j];
+            }
+        }
+
+        return up[u][0];
+    }
+
+    static int kthNode(int u, int v, int k) {
+        int w = lca(u, v);
+
+        int first = depth[u] - depth[w];
+        int second = depth[v] - depth[w];
+
+        int distance = first + second;
+
+        if (k < 0 || k > distance) return -1;
+
+        if (k <= first) {
+            return jump(u, k);
+        }
+
+        return jump(v, distance - k);
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+
+        LOG = 1;
+        while ((1L << LOG) <= n) LOG++;
+
+        graph = new ArrayList[n + 1];
+        up = new int[n + 1][LOG];
+        depth = new int[n + 1];
+
+        for (int i = 1; i <= n; i++) {
+            graph[i] = new ArrayList<>();
+        }
+
+        for (int i = 0; i < n - 1; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+
+            graph[u].add(v);
+            graph[v].add(u);
+        }
+
+        dfs(1, 1);
+
+        int q = sc.nextInt();
+
+        while (q-- > 0) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+            int k = sc.nextInt();
+
+            System.out.println(kthNode(u, v, k));
+        }
+    }
+}
