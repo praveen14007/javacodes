@@ -1,0 +1,119 @@
+import java.util.*;
+
+public class JohnsonsAlgorithm {
+    static class Edge {
+        int u, v;
+        long w;
+
+        Edge(int u, int v, long w) {
+            this.u = u;
+            this.v = v;
+            this.w = w;
+        }
+    }
+
+    static long[] bellmanFord(int n, List<Edge> edges) {
+        long[] h = new long[n];
+
+        Arrays.fill(h, 0);
+
+        for (int i = 0; i < n; i++) {
+            boolean changed = false;
+
+            for (Edge e : edges) {
+                if (h[e.u] + e.w < h[e.v]) {
+                    h[e.v] = h[e.u] + e.w;
+                    changed = true;
+                }
+            }
+
+            if (!changed) return h;
+
+            if (i == n - 1) return null;
+        }
+
+        return h;
+    }
+
+    static long[] dijkstra(int source, List<Edge>[] graph, long[] h) {
+        int n = graph.length;
+
+        long[] dist = new long[n];
+        Arrays.fill(dist, Long.MAX_VALUE / 4);
+
+        PriorityQueue<long[]> pq =
+            new PriorityQueue<>(Comparator.comparingLong(a -> a[1]));
+
+        dist[source] = 0;
+        pq.add(new long[]{source, 0});
+
+        while (!pq.isEmpty()) {
+            long[] cur = pq.poll();
+
+            int u = (int) cur[0];
+
+            if (cur[1] != dist[u]) continue;
+
+            for (Edge e : graph[u]) {
+                long nd = dist[u] + e.w;
+
+                if (nd < dist[e.v]) {
+                    dist[e.v] = nd;
+                    pq.add(new long[]{e.v, nd});
+                }
+            }
+        }
+
+        for (int v = 0; v < n; v++) {
+            if (dist[v] < Long.MAX_VALUE / 8)
+                dist[v] = dist[v] - h[source] + h[v];
+        }
+
+        return dist;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int m = sc.nextInt();
+
+        List<Edge> edges = new ArrayList<>();
+
+        for (int i = 0; i < m; i++)
+            edges.add(new Edge(
+                sc.nextInt(), sc.nextInt(), sc.nextLong()
+            ));
+
+        long[] h = bellmanFord(n, edges);
+
+        if (h == null) {
+            System.out.println("Negative cycle detected");
+            return;
+        }
+
+        List<Edge>[] graph = new ArrayList[n];
+
+        for (int i = 0; i < n; i++)
+            graph[i] = new ArrayList<>();
+
+        for (Edge e : edges) {
+            long newWeight = e.w + h[e.u] - h[e.v];
+
+            graph[e.u].add(new Edge(e.u, e.v, newWeight));
+        }
+
+        for (int i = 0; i < n; i++) {
+            long[] dist = dijkstra(i, graph, h);
+
+            for (long d : dist) {
+                if (d >= Long.MAX_VALUE / 8)
+                    System.out.print("INF ");
+                else
+                    System.out.print(d + " ");
+            }
+
+            System.out.println();
+        }
+    }
+}
