@@ -1,0 +1,87 @@
+import java.util.*;
+
+public class CountInRange {
+    static int[] bit;
+
+    static void update(int i, int n) {
+        while (i <= n) {
+            bit[i]++;
+            i += i & -i;
+        }
+    }
+
+    static int query(int i) {
+        int sum = 0;
+
+        while (i > 0) {
+            sum += bit[i];
+            i -= i & -i;
+        }
+
+        return sum;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+
+        int[] sorted = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            arr[i] = sc.nextInt();
+            sorted[i] = arr[i];
+        }
+
+        Arrays.sort(sorted);
+
+        int[] unique = Arrays.stream(sorted).distinct().toArray();
+
+        bit = new int[unique.length + 1];
+
+        for (int value : arr) {
+            int rank = Arrays.binarySearch(unique, value) + 1;
+            update(rank, unique.length);
+        }
+
+        int low = sc.nextInt();
+        int high = sc.nextInt();
+
+        if (low > high) {
+            System.out.println(0);
+            return;
+        }
+
+        int leftRank = lowerBound(unique, low);
+        int rightRank = upperBound(unique, high);
+
+        System.out.println(query(rightRank) - query(leftRank));
+    }
+
+    static int lowerBound(int[] a, int x) {
+        int l = 0, r = a.length;
+
+        while (l < r) {
+            int m = (l + r) / 2;
+
+            if (a[m] < x) l = m + 1;
+            else r = m;
+        }
+
+        return l;
+    }
+
+    static int upperBound(int[] a, int x) {
+        int l = 0, r = a.length;
+
+        while (l < r) {
+            int m = (l + r) / 2;
+
+            if (a[m] <= x) l = m + 1;
+            else r = m;
+        }
+
+        return l;
+    }
+}
