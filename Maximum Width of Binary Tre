@@ -1,0 +1,67 @@
+import java.util.*;
+
+public class MaximumWidthBinaryTree {
+    static class Node {
+        int val;
+        Node left, right;
+
+        Node(int val) {
+            this.val = val;
+        }
+    }
+
+    static class Pair {
+        Node node;
+        long index;
+
+        Pair(Node node, long index) {
+            this.node = node;
+            this.index = index;
+        }
+    }
+
+    static long width(Node root) {
+        if (root == null) return 0;
+
+        Queue<Pair> q = new ArrayDeque<>();
+        q.add(new Pair(root, 0));
+
+        long answer = 0;
+
+        while (!q.isEmpty()) {
+            int size = q.size();
+            long base = q.peek().index;
+            long first = 0, last = 0;
+
+            for (int i = 0; i < size; i++) {
+                Pair p = q.poll();
+                long index = p.index - base;
+
+                if (i == 0) first = index;
+                if (i == size - 1) last = index;
+
+                if (p.node.left != null)
+                    q.add(new Pair(p.node.left, 2 * index));
+
+                if (p.node.right != null)
+                    q.add(new Pair(p.node.right, 2 * index + 1));
+            }
+
+            answer = Math.max(answer, last - first + 1);
+        }
+
+        return answer;
+    }
+
+    public static void main(String[] args) {
+        Node root = new Node(1);
+
+        root.left = new Node(3);
+        root.right = new Node(2);
+        root.left.left = new Node(5);
+        root.left.right = new Node(3);
+        root.right.right = new Node(9);
+
+        System.out.println(width(root));
+    }
+}
