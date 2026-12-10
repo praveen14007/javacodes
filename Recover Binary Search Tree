@@ -1,0 +1,62 @@
+import java.util.*;
+
+public class RecoverBST {
+    static class Node {
+        int val;
+        Node left, right;
+
+        Node(int val) {
+            this.val = val;
+        }
+    }
+
+    static Node first, second, previous;
+
+    static void inorder(Node root) {
+        if (root == null) return;
+
+        inorder(root.left);
+
+        if (previous != null && previous.val > root.val) {
+            if (first == null)
+                first = previous;
+
+            second = root;
+        }
+
+        previous = root;
+
+        inorder(root.right);
+    }
+
+    static void recover(Node root) {
+        first = second = previous = null;
+
+        inorder(root);
+
+        if (first != null && second != null) {
+            int temp = first.val;
+            first.val = second.val;
+            second.val = temp;
+        }
+    }
+
+    static void printInorder(Node root) {
+        if (root == null) return;
+
+        printInorder(root.left);
+        System.out.print(root.val + " ");
+        printInorder(root.right);
+    }
+
+    public static void main(String[] args) {
+        Node root = new Node(3);
+
+        root.left = new Node(1);
+        root.right = new Node(4);
+        root.right.left = new Node(2);
+
+        recover(root);
+        printInorder(root);
+    }
+}
