@@ -1,0 +1,66 @@
+import java.util.*;
+
+public class C477_KthAncestor {
+    static List<Integer>[] graph;
+    static int[][] up;
+    static int LOG;
+
+    static void dfs(int u, int p) {
+        up[u][0] = p;
+
+        for (int j = 1; j < LOG; j++) {
+            up[u][j] = up[up[u][j - 1]][j - 1];
+        }
+
+        for (int v : graph[u]) {
+            if (v != p) {
+                dfs(v, u);
+            }
+        }
+    }
+
+    static int kthAncestor(int node, long k) {
+        for (int j = 0; j < LOG; j++) {
+            if ((k & (1L << j)) != 0) {
+                node = up[node][j];
+            }
+        }
+
+        return node;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+
+        LOG = 1;
+        while ((1L << LOG) <= n) LOG++;
+
+        graph = new ArrayList[n + 1];
+        up = new int[n + 1][LOG];
+
+        for (int i = 1; i <= n; i++) {
+            graph[i] = new ArrayList<>();
+        }
+
+        for (int i = 0; i < n - 1; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+
+            graph[u].add(v);
+            graph[v].add(u);
+        }
+
+        dfs(1, 1);
+
+        int q = sc.nextInt();
+
+        while (q-- > 0) {
+            int node = sc.nextInt();
+            long k = sc.nextLong();
+
+            System.out.println(kthAncestor(node, k));
+        }
+    }
+}
