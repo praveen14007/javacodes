@@ -1,0 +1,94 @@
+import java.util.*;
+
+public class EdgeBiconnectedComponents {
+    static class Edge {
+        int to, id;
+
+        Edge(int to, int id) {
+            this.to = to;
+            this.id = id;
+        }
+    }
+
+    static List<Edge>[] graph;
+    static int[] tin, low, component;
+    static boolean[] visited, bridge;
+    static int timer = 0;
+
+    static void findBridges(int u, int parentEdge) {
+        visited[u] = true;
+        tin[u] = low[u] = ++timer;
+
+        for (Edge e : graph[u]) {
+            if (e.id == parentEdge) continue;
+
+            if (visited[e.to]) {
+                low[u] = Math.min(low[u], tin[e.to]);
+            } else {
+                findBridges(e.to, e.id);
+                low[u] = Math.min(low[u], low[e.to]);
+
+                if (low[e.to] > tin[u])
+                    bridge[e.id] = true;
+            }
+        }
+    }
+
+    static void assignComponent(int u, int id) {
+        component[u] = id;
+
+        for (Edge e : graph[u]) {
+            if (!bridge[e.id] && component[e.to] == -1)
+                assignComponent(e.to, id);
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int m = sc.nextInt();
+
+        graph = new ArrayList[n];
+
+        for (int i = 0; i < n; i++)
+            graph[i] = new ArrayList<>();
+
+        for (int i = 0; i < m; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+
+            graph[u].add(new Edge(v, i));
+            graph[v].add(new Edge(u, i));
+        }
+
+        tin = new int[n];
+        low = new int[n];
+        visited = new boolean[n];
+        bridge = new boolean[m];
+        component = new int[n];
+
+        Arrays.fill(component, -1);
+
+        for (int i = 0; i < n; i++)
+            if (!visited[i])
+                findBridges(i, -1);
+
+        int id = 0;
+
+        for (int i = 0; i < n; i++)
+            if (component[i] == -1)
+                assignComponent(i, id++);
+
+        System.out.println("Number of components: " + id);
+
+        for (int i = 0; i < n; i++)
+            System.out.println(i + " -> Component " + component[i]);
+
+        System.out.println("Bridges:");
+
+        for (int i = 0; i < m; i++)
+            if (bridge[i])
+                System.out.println("Edge ID: " + i);
+    }
+}
