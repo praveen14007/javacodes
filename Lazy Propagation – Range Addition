@@ -1,0 +1,94 @@
+import java.util.*;
+
+public class LazyPropagation {
+    static long[] tree, lazy;
+
+    static void build(long[] arr, int node, int start, int end) {
+        if (start == end) {
+            tree[node] = arr[start];
+            return;
+        }
+
+        int mid = (start + end) / 2;
+
+        build(arr, node * 2, start, mid);
+        build(arr, node * 2 + 1, mid + 1, end);
+
+        tree[node] = tree[node * 2] + tree[node * 2 + 1];
+    }
+
+    static void push(int node, int start, int end) {
+        if (lazy[node] != 0) {
+            tree[node] += (end - start + 1) * lazy[node];
+
+            if (start != end) {
+                lazy[node * 2] += lazy[node];
+                lazy[node * 2 + 1] += lazy[node];
+            }
+
+            lazy[node] = 0;
+        }
+    }
+
+    static void update(int node, int start, int end,
+                       int left, int right, long value) {
+
+        push(node, start, end);
+
+        if (right < start || end < left) return;
+
+        if (left <= start && end <= right) {
+            lazy[node] += value;
+            push(node, start, end);
+            return;
+        }
+
+        int mid = (start + end) / 2;
+
+        update(node * 2, start, mid, left, right, value);
+        update(node * 2 + 1, mid + 1, end, left, right, value);
+
+        tree[node] = tree[node * 2] + tree[node * 2 + 1];
+    }
+
+    static long query(int node, int start, int end,
+                      int left, int right) {
+
+        push(node, start, end);
+
+        if (right < start || end < left) return 0;
+
+        if (left <= start && end <= right) {
+            return tree[node];
+        }
+
+        int mid = (start + end) / 2;
+
+        return query(node * 2, start, mid, left, right)
+             + query(node * 2 + 1, mid + 1, end, left, right);
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        long[] arr = new long[n];
+
+        for (int i = 0; i < n; i++) {
+            arr[i] = sc.nextLong();
+        }
+
+        tree = new long[4 * n];
+        lazy = new long[4 * n];
+
+        build(arr, 1, 0, n - 1);
+
+        int left = sc.nextInt();
+        int right = sc.nextInt();
+        long value = sc.nextLong();
+
+        update(1, 0, n - 1, left, right, value);
+
+        System.out.println(query(1, 0, n - 1, left, right));
+    }
+}
