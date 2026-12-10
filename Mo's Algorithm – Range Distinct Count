@@ -1,0 +1,91 @@
+import java.util.*;
+
+public class MosAlgorithm {
+    static class Query {
+        int l, r, index, block;
+
+        Query(int l, int r, int index, int size) {
+            this.l = l;
+            this.r = r;
+            this.index = index;
+            this.block = l / size;
+        }
+    }
+
+    static int[] a, freq;
+    static int distinct = 0;
+
+    static void add(int index) {
+        if (freq[a[index]]++ == 0)
+            distinct++;
+    }
+
+    static void remove(int index) {
+        if (--freq[a[index]] == 0)
+            distinct--;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        a = new int[n];
+
+        int[] sorted = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            a[i] = sc.nextInt();
+            sorted[i] = a[i];
+        }
+
+        Arrays.sort(sorted);
+
+        Map<Integer, Integer> compress = new HashMap<>();
+        int id = 0;
+
+        for (int x : sorted) {
+            if (!compress.containsKey(x))
+                compress.put(x, id++);
+        }
+
+        for (int i = 0; i < n; i++)
+            a[i] = compress.get(a[i]);
+
+        freq = new int[id];
+
+        int q = sc.nextInt();
+        Query[] queries = new Query[q];
+
+        int blockSize = Math.max(1, (int) Math.sqrt(n));
+
+        for (int i = 0; i < q; i++) {
+            int l = sc.nextInt();
+            int r = sc.nextInt();
+            queries[i] = new Query(l, r, i, blockSize);
+        }
+
+        Arrays.sort(queries, (x, y) -> {
+            if (x.block != y.block)
+                return Integer.compare(x.block, y.block);
+
+            return (x.block % 2 == 0)
+                ? Integer.compare(x.r, y.r)
+                : Integer.compare(y.r, x.r);
+        });
+
+        int[] answer = new int[q];
+        int l = 0, r = -1;
+
+        for (Query query : queries) {
+            while (l > query.l) add(--l);
+            while (r < query.r) add(++r);
+            while (l < query.l) remove(l++);
+            while (r > query.r) remove(r--);
+
+            answer[query.index] = distinct;
+        }
+
+        for (int x : answer)
+            System.out.println(x);
+    }
+}
