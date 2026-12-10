@@ -1,0 +1,90 @@
+import java.util.*;
+
+public class MaxSubarraySegmentTree {
+    static class Node {
+        long sum, prefix, suffix, best;
+
+        Node(long sum, long prefix, long suffix, long best) {
+            this.sum = sum;
+            this.prefix = prefix;
+            this.suffix = suffix;
+            this.best = best;
+        }
+    }
+
+    static Node[] tree;
+
+    static Node merge(Node a, Node b) {
+        return new Node(
+            a.sum + b.sum,
+            Math.max(a.prefix, a.sum + b.prefix),
+            Math.max(b.suffix, b.sum + a.suffix),
+            Math.max(
+                Math.max(a.best, b.best),
+                a.suffix + b.prefix
+            )
+        );
+    }
+
+    static void build(long[] arr, int node, int l, int r) {
+        if (l == r) {
+            tree[node] = new Node(
+                arr[l], arr[l], arr[l], arr[l]
+            );
+            return;
+        }
+
+        int mid = (l + r) / 2;
+
+        build(arr, node * 2, l, mid);
+        build(arr, node * 2 + 1, mid + 1, r);
+
+        tree[node] = merge(tree[node * 2],
+                           tree[node * 2 + 1]);
+    }
+
+    static Node query(int node, int l, int r,
+                      int ql, int qr) {
+
+        if (ql <= l && r <= qr) {
+            return tree[node];
+        }
+
+        int mid = (l + r) / 2;
+
+        if (qr <= mid) {
+            return query(node * 2, l, mid, ql, qr);
+        }
+
+        if (ql > mid) {
+            return query(node * 2 + 1, mid + 1, r, ql, qr);
+        }
+
+        return merge(
+            query(node * 2, l, mid, ql, qr),
+            query(node * 2 + 1, mid + 1, r, ql, qr)
+        );
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        long[] arr = new long[n];
+
+        for (int i = 0; i < n; i++) {
+            arr[i] = sc.nextLong();
+        }
+
+        tree = new Node[4 * n];
+
+        build(arr, 1, 0, n - 1);
+
+        int left = sc.nextInt();
+        int right = sc.nextInt();
+
+        System.out.println(
+            query(1, 0, n - 1, left, right).best
+        );
+    }
+}
