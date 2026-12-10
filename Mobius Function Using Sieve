@@ -1,0 +1,38 @@
+import java.util.Scanner;
+
+public class MobiusFunction {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        int n = sc.nextInt();
+
+        int[] mu = new int[n + 1];
+        int[] count = new int[n + 1];
+        boolean[] composite = new boolean[n + 1];
+
+        mu[1] = 1;
+
+        for (int p = 2; p <= n; p++) {
+            if (!composite[p]) {
+                for (int j = p; j <= n; j += p) {
+                    count[j]++;
+                }
+
+                for (int j = p * p; j <= n; j += p * p) {
+                    composite[j] = true;
+                }
+            }
+        }
+
+        for (int i = 2; i <= n; i++) {
+            if (composite[i]) {
+                mu[i] = 0;
+            } else {
+                mu[i] = (count[i] % 2 == 0) ? 1 : -1;
+            }
+        }
+
+        for (int i = 1; i <= n; i++) {
+            System.out.println(i + " : " + mu[i]);
+        }
+    }
+}
