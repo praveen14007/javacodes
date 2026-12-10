@@ -1,0 +1,156 @@
+import java.util.*;
+
+public class HeavyLightDecomposition {
+    static List<Integer>[] graph;
+
+    static int[] parent, depth, size;
+    static int[] heavy, head, position;
+    static long[] value, segmentTree;
+
+    static int currentPosition = 0;
+
+    static int dfs(int u, int p) {
+        parent[u] = p;
+        size[u] = 1;
+
+        int maxSize = 0;
+
+        for (int v : graph[u]) {
+            if (v == p) continue;
+
+            depth[v] = depth[u] + 1;
+
+            int childSize = dfs(v, u);
+            size[u] += childSize;
+
+            if (childSize > maxSize) {
+                maxSize = childSize;
+                heavy[u] = v;
+            }
+        }
+
+        return size[u];
+    }
+
+    static void decompose(int u, int h) {
+        head[u] = h;
+        position[u] = ++currentPosition;
+
+        if (heavy[u] != -1)
+            decompose(heavy[u], h);
+
+        for (int v : graph[u]) {
+            if (v != parent[u] && v != heavy[u])
+                decompose(v, v);
+        }
+    }
+
+    static void build(int node, int s, int e, long[] base) {
+        if (s == e) {
+            segmentTree[node] = base[s];
+            return;
+        }
+
+        int mid = (s + e) / 2;
+
+        build(node * 2, s, mid, base);
+        build(node * 2 + 1, mid + 1, e, base);
+
+        segmentTree[node] =
+            segmentTree[node * 2] + segmentTree[node * 2 + 1];
+    }
+
+    static long rangeSum(int node, int s, int e, int l, int r) {
+        if (r < s || e < l)
+            return 0;
+
+        if (l <= s && e <= r)
+            return segmentTree[node];
+
+        int mid = (s + e) / 2;
+
+        return rangeSum(node * 2, s, mid, l, r)
+             + rangeSum(node * 2 + 1, mid + 1, e, l, r);
+    }
+
+    static long pathSum(int u, int v, int n) {
+        long answer = 0;
+
+        while (head[u] != head[v]) {
+            if (depth[head[u]] < depth[head[v]]) {
+                int temp = u;
+                u = v;
+                v = temp;
+            }
+
+            answer += rangeSum(
+                1, 1, n, position[head[u]], position[u]
+            );
+
+            u = parent[head[u]];
+        }
+
+        if (depth[u] > depth[v]) {
+            int temp = u;
+            u = v;
+            v = temp;
+        }
+
+        answer += rangeSum(1, 1, n, position[u], position[v]);
+
+        return answer;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+
+        graph = new ArrayList[n + 1];
+
+        parent = new int[n + 1];
+        depth = new int[n + 1];
+        size = new int[n + 1];
+        heavy = new int[n + 1];
+        head = new int[n + 1];
+        position = new int[n + 1];
+
+        value = new long[n + 1];
+
+        Arrays.fill(heavy, -1);
+
+        for (int i = 1; i <= n; i++) {
+            graph[i] = new ArrayList<>();
+            value[i] = sc.nextLong();
+        }
+
+        for (int i = 0; i < n - 1; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+
+            graph[u].add(v);
+            graph[v].add(u);
+        }
+
+        dfs(1, 0);
+        decompose(1, 1);
+
+        long[] base = new long[n + 1];
+
+        for (int i = 1; i <= n; i++)
+            base[position[i]] = value[i];
+
+        segmentTree = new long[4 * (n + 1)];
+
+        build(1, 1, n, base);
+
+        int q = sc.nextInt();
+
+        while (q-- > 0) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+
+            System.out.println(pathSum(u, v, n));
+        }
+    }
+}
