@@ -1,0 +1,79 @@
+import java.util.*;
+
+public class FordFulkerson {
+    static int[][] capacity;
+    static int n;
+
+    static boolean bfs(int source, int sink, int[] parent) {
+        boolean[] visited = new boolean[n];
+        Queue<Integer> q = new ArrayDeque<>();
+
+        q.add(source);
+        visited[source] = true;
+        parent[source] = -1;
+
+        while (!q.isEmpty()) {
+            int u = q.poll();
+
+            for (int v = 0; v < n; v++) {
+                if (!visited[v] && capacity[u][v] > 0) {
+                    parent[v] = u;
+                    visited[v] = true;
+                    q.add(v);
+
+                    if (v == sink)
+                        return true;
+                }
+            }
+        }
+
+        return false;
+    }
+
+    static int maxFlow(int source, int sink) {
+        int[] parent = new int[n];
+        int flow = 0;
+
+        while (bfs(source, sink, parent)) {
+            int pathFlow = Integer.MAX_VALUE;
+
+            for (int v = sink; v != source; v = parent[v])
+                pathFlow = Math.min(
+                    pathFlow, capacity[parent[v]][v]
+                );
+
+            for (int v = sink; v != source; v = parent[v]) {
+                int u = parent[v];
+
+                capacity[u][v] -= pathFlow;
+                capacity[v][u] += pathFlow;
+            }
+
+            flow += pathFlow;
+        }
+
+        return flow;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        n = sc.nextInt();
+        int m = sc.nextInt();
+
+        capacity = new int[n][n];
+
+        for (int i = 0; i < m; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+            int c = sc.nextInt();
+
+            capacity[u][v] += c;
+        }
+
+        int source = sc.nextInt();
+        int sink = sc.nextInt();
+
+        System.out.println(maxFlow(source, sink));
+    }
+}
