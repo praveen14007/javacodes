@@ -1,0 +1,85 @@
+import java.util.*;
+
+public class KruskalComponents {
+    static class Edge {
+        int u, v, w;
+
+        Edge(int u, int v, int w) {
+            this.u = u;
+            this.v = v;
+            this.w = w;
+        }
+    }
+
+    static int[] parent, size;
+
+    static int find(int x) {
+        if (parent[x] != x)
+            parent[x] = find(parent[x]);
+
+        return parent[x];
+    }
+
+    static boolean union(int a, int b) {
+        a = find(a);
+        b = find(b);
+
+        if (a == b) return false;
+
+        if (size[a] < size[b]) {
+            int temp = a;
+            a = b;
+            b = temp;
+        }
+
+        parent[b] = a;
+        size[a] += size[b];
+
+        return true;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int m = sc.nextInt();
+
+        List<Edge> edges = new ArrayList<>();
+
+        for (int i = 0; i < m; i++)
+            edges.add(new Edge(
+                sc.nextInt(), sc.nextInt(), sc.nextInt()
+            ));
+
+        edges.sort(Comparator.comparingInt(e -> e.w));
+
+        parent = new int[n];
+        size = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            parent[i] = i;
+            size[i] = 1;
+        }
+
+        long weight = 0;
+
+        for (Edge e : edges) {
+            if (union(e.u, e.v)) {
+                weight += e.w;
+                System.out.println(e.u + " - " + e.v);
+            }
+        }
+
+        Map<Integer, List<Integer>> components = new TreeMap<>();
+
+        for (int i = 0; i < n; i++) {
+            components.putIfAbsent(find(i), new ArrayList<>());
+            components.get(find(i)).add(i);
+        }
+
+        System.out.println("Minimum Spanning Forest Weight: " + weight);
+
+        for (List<Integer> component : components.values())
+            System.out.println(component);
+    }
+}
