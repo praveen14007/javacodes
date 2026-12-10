@@ -1,0 +1,67 @@
+import java.util.Arrays;
+import java.util.Scanner;
+
+public class SuffixArray {
+    static int[] buildSuffixArray(String s) {
+        int n = s.length();
+
+        Integer[] sa = new Integer[n];
+        int[] rank = new int[n];
+        int[] nextRank = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            sa[i] = i;
+            rank[i] = s.charAt(i);
+        }
+
+        for (int k = 1; k < n; k *= 2) {
+            final int len = k;
+
+            Arrays.sort(sa, (a, b) -> {
+                if (rank[a] != rank[b]) {
+                    return Integer.compare(rank[a], rank[b]);
+                }
+
+                int ra = a + len < n ? rank[a + len] : -1;
+                int rb = b + len < n ? rank[b + len] : -1;
+
+                return Integer.compare(ra, rb);
+            });
+
+            nextRank[sa[0]] = 0;
+
+            for (int i = 1; i < n; i++) {
+                int a = sa[i - 1];
+                int b = sa[i];
+
+                boolean different =
+                    rank[a] != rank[b] ||
+                    (a + len < n ? rank[a + len] : -1) !=
+                    (b + len < n ? rank[b + len] : -1);
+
+                nextRank[b] = nextRank[a] + (different ? 1 : 0);
+            }
+
+            int[] temp = rank;
+            rank = nextRank;
+            nextRank = temp;
+
+            if (rank[sa[n - 1]] == n - 1) break;
+
+            if (k > n / 2) break;
+        }
+
+        return Arrays.stream(sa).mapToInt(Integer::intValue).toArray();
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        String s = sc.nextLine();
+
+        int[] sa = buildSuffixArray(s);
+
+        for (int index : sa) {
+            System.out.println(index + " : " + s.substring(index));
+        }
+    }
+}
