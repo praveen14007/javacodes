@@ -1,0 +1,96 @@
+import java.util.*;
+
+public class LazyPropagationSegmentTree {
+    static long[] tree, lazy;
+    static int n;
+
+    static void build(long[] a, int node, int s, int e) {
+        if (s == e) {
+            tree[node] = a[s];
+            return;
+        }
+
+        int mid = (s + e) / 2;
+        build(a, node * 2, s, mid);
+        build(a, node * 2 + 1, mid + 1, e);
+
+        tree[node] = tree[node * 2] + tree[node * 2 + 1];
+    }
+
+    static void push(int node, int s, int e) {
+        if (lazy[node] == 0) return;
+
+        tree[node] += (e - s + 1L) * lazy[node];
+
+        if (s != e) {
+            lazy[node * 2] += lazy[node];
+            lazy[node * 2 + 1] += lazy[node];
+        }
+
+        lazy[node] = 0;
+    }
+
+    static void update(int node, int s, int e,
+                       int l, int r, long value) {
+        push(node, s, e);
+
+        if (r < s || e < l) return;
+
+        if (l <= s && e <= r) {
+            lazy[node] += value;
+            push(node, s, e);
+            return;
+        }
+
+        int mid = (s + e) / 2;
+
+        update(node * 2, s, mid, l, r, value);
+        update(node * 2 + 1, mid + 1, e, l, r, value);
+
+        tree[node] = tree[node * 2] + tree[node * 2 + 1];
+    }
+
+    static long query(int node, int s, int e, int l, int r) {
+        push(node, s, e);
+
+        if (r < s || e < l) return 0;
+
+        if (l <= s && e <= r)
+            return tree[node];
+
+        int mid = (s + e) / 2;
+
+        return query(node * 2, s, mid, l, r)
+             + query(node * 2 + 1, mid + 1, e, l, r);
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        n = sc.nextInt();
+        long[] a = new long[n];
+
+        for (int i = 0; i < n; i++)
+            a[i] = sc.nextLong();
+
+        tree = new long[4 * n];
+        lazy = new long[4 * n];
+
+        build(a, 1, 0, n - 1);
+
+        int q = sc.nextInt();
+
+        while (q-- > 0) {
+            int type = sc.nextInt();
+            int l = sc.nextInt();
+            int r = sc.nextInt();
+
+            if (type == 1) {
+                long value = sc.nextLong();
+                update(1, 0, n - 1, l, r, value);
+            } else {
+                System.out.println(query(1, 0, n - 1, l, r));
+            }
+        }
+    }
+}
