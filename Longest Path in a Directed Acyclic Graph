@@ -1,0 +1,85 @@
+import java.util.*;
+
+public class C490_DAGLongestPath {
+    static class Edge {
+        int to, weight;
+
+        Edge(int to, int weight) {
+            this.to = to;
+            this.weight = weight;
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int m = sc.nextInt();
+
+        List<Edge>[] graph = new ArrayList[n + 1];
+        int[] indegree = new int[n + 1];
+
+        for (int i = 1; i <= n; i++) {
+            graph[i] = new ArrayList<>();
+        }
+
+        for (int i = 0; i < m; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+            int w = sc.nextInt();
+
+            graph[u].add(new Edge(v, w));
+            indegree[v]++;
+        }
+
+        int source = sc.nextInt();
+
+        Queue<Integer> queue = new LinkedList<>();
+
+        for (int i = 1; i <= n; i++) {
+            if (indegree[i] == 0) queue.add(i);
+        }
+
+        List<Integer> order = new ArrayList<>();
+
+        while (!queue.isEmpty()) {
+            int u = queue.poll();
+            order.add(u);
+
+            for (Edge e : graph[u]) {
+                if (--indegree[e.to] == 0) {
+                    queue.add(e.to);
+                }
+            }
+        }
+
+        if (order.size() != n) {
+            System.out.println("Graph contains a cycle");
+            return;
+        }
+
+        long NEG = Long.MIN_VALUE / 4;
+
+        long[] dist = new long[n + 1];
+        Arrays.fill(dist, NEG);
+
+        dist[source] = 0;
+
+        for (int u : order) {
+            if (dist[u] == NEG) continue;
+
+            for (Edge e : graph[u]) {
+                dist[e.to] = Math.max(
+                    dist[e.to],
+                    dist[u] + e.weight
+                );
+            }
+        }
+
+        for (int i = 1; i <= n; i++) {
+            System.out.println(
+                i + " : " + (dist[i] == NEG ? "UNREACHABLE" : dist[i])
+            );
+        }
+    }
+}
