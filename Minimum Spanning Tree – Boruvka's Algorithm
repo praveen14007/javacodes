@@ -1,0 +1,114 @@
+import java.util.*;
+
+public class BoruvkaMST {
+    static class Edge {
+        int u, v, w;
+
+        Edge(int u, int v, int w) {
+            this.u = u;
+            this.v = v;
+            this.w = w;
+        }
+    }
+
+    static int[] parent, size;
+
+    static int find(int x) {
+        if (parent[x] != x)
+            parent[x] = find(parent[x]);
+
+        return parent[x];
+    }
+
+    static boolean union(int a, int b) {
+        a = find(a);
+        b = find(b);
+
+        if (a == b) return false;
+
+        if (size[a] < size[b]) {
+            int temp = a;
+            a = b;
+            b = temp;
+        }
+
+        parent[b] = a;
+        size[a] += size[b];
+
+        return true;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int m = sc.nextInt();
+
+        Edge[] edges = new Edge[m];
+
+        for (int i = 0; i < m; i++)
+            edges[i] = new Edge(
+                sc.nextInt(), sc.nextInt(), sc.nextInt()
+            );
+
+        parent = new int[n];
+        size = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            parent[i] = i;
+            size[i] = 1;
+        }
+
+        int components = n;
+        long mstWeight = 0;
+
+        while (components > 1) {
+            int[] cheapest = new int[n];
+            Arrays.fill(cheapest, -1);
+
+            for (int i = 0; i < m; i++) {
+                Edge e = edges[i];
+
+                int a = find(e.u);
+                int b = find(e.v);
+
+                if (a == b) continue;
+
+                if (cheapest[a] == -1 ||
+                    e.w < edges[cheapest[a]].w)
+                    cheapest[a] = i;
+
+                if (cheapest[b] == -1 ||
+                    e.w < edges[cheapest[b]].w)
+                    cheapest[b] = i;
+            }
+
+            int merged = 0;
+
+            for (int i = 0; i < n; i++) {
+                int id = cheapest[i];
+
+                if (id != -1) {
+                    Edge e = edges[id];
+
+                    if (union(e.u, e.v)) {
+                        mstWeight += e.w;
+                        components--;
+                        merged++;
+
+                        System.out.println(
+                            e.u + " - " + e.v + " : " + e.w
+                        );
+                    }
+                }
+            }
+
+            if (merged == 0) break;
+        }
+
+        if (components == 1)
+            System.out.println("MST Weight: " + mstWeight);
+        else
+            System.out.println("Graph is disconnected.");
+    }
+}
