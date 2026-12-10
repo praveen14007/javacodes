@@ -1,0 +1,68 @@
+import java.util.*;
+
+public class RangeGCD {
+    static int[][] table;
+    static int[] log;
+
+    static int gcd(int a, int b) {
+        while (b != 0) {
+            int temp = b;
+            b = a % b;
+            a = temp;
+        }
+
+        return Math.abs(a);
+    }
+
+    static void build(int[] arr) {
+        int n = arr.length;
+        int levels = 32 - Integer.numberOfLeadingZeros(n);
+
+        table = new int[n][levels];
+        log = new int[n + 1];
+
+        for (int i = 2; i <= n; i++) {
+            log[i] = log[i / 2] + 1;
+        }
+
+        for (int i = 0; i < n; i++) {
+            table[i][0] = arr[i];
+        }
+
+        for (int j = 1; j < levels; j++) {
+            for (int i = 0; i + (1 << j) <= n; i++) {
+                table[i][j] = gcd(
+                    table[i][j - 1],
+                    table[i + (1 << (j - 1))][j - 1]
+                );
+            }
+        }
+    }
+
+    static int query(int left, int right) {
+        int j = log[right - left + 1];
+
+        return gcd(
+            table[left][j],
+            table[right - (1 << j) + 1][j]
+        );
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] arr = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            arr[i] = sc.nextInt();
+        }
+
+        build(arr);
+
+        int left = sc.nextInt();
+        int right = sc.nextInt();
+
+        System.out.println(query(left, right));
+    }
+}
