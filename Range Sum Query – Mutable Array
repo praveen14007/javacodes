@@ -1,0 +1,59 @@
+import java.util.*;
+
+public class RangeSumMutable {
+    static long[] bit, arr;
+    static int n;
+
+    static void update(int i, long delta) {
+        while (i <= n) {
+            bit[i] += delta;
+            i += i & -i;
+        }
+    }
+
+    static long prefix(int i) {
+        long sum = 0;
+
+        while (i > 0) {
+            sum += bit[i];
+            i -= i & -i;
+        }
+
+        return sum;
+    }
+
+    static void change(int index, long value) {
+        long delta = value - arr[index];
+
+        arr[index] = value;
+        update(index + 1, delta);
+    }
+
+    static long rangeSum(int left, int right) {
+        return prefix(right + 1) - prefix(left);
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        n = sc.nextInt();
+
+        arr = new long[n];
+        bit = new long[n + 1];
+
+        for (int i = 0; i < n; i++) {
+            arr[i] = sc.nextLong();
+            update(i + 1, arr[i]);
+        }
+
+        int index = sc.nextInt();
+        long value = sc.nextLong();
+
+        change(index, value);
+
+        int left = sc.nextInt();
+        int right = sc.nextInt();
+
+        System.out.println(rangeSum(left, right));
+    }
+}
