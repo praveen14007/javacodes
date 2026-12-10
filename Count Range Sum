@@ -1,0 +1,64 @@
+import java.util.*;
+
+public class CountRangeSum {
+    static long lower, upper;
+
+    static long mergeSort(long[] sum, int l, int r) {
+        if (l >= r) return 0;
+
+        int mid = (l + r) / 2;
+
+        long count = mergeSort(sum, l, mid);
+        count += mergeSort(sum, mid + 1, r);
+
+        int j = mid + 1;
+        int k = mid + 1;
+
+        for (int i = l; i <= mid; i++) {
+            while (k <= r && sum[k] - sum[i] < lower)
+                k++;
+
+            while (j <= r && sum[j] - sum[i] <= upper)
+                j++;
+
+            count += j - k;
+        }
+
+        long[] temp = new long[r - l + 1];
+
+        int i = l, x = mid + 1, t = 0;
+
+        while (i <= mid && x <= r) {
+            if (sum[i] <= sum[x])
+                temp[t++] = sum[i++];
+            else
+                temp[t++] = sum[x++];
+        }
+
+        while (i <= mid)
+            temp[t++] = sum[i++];
+
+        while (x <= r)
+            temp[t++] = sum[x++];
+
+        for (i = 0; i < temp.length; i++)
+            sum[l + i] = temp[i];
+
+        return count;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        lower = sc.nextLong();
+        upper = sc.nextLong();
+
+        long[] prefix = new long[n + 1];
+
+        for (int i = 0; i < n; i++)
+            prefix[i + 1] = prefix[i] + sc.nextLong();
+
+        System.out.println(mergeSort(prefix, 0, n));
+    }
+}
