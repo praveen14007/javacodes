@@ -1,0 +1,60 @@
+import java.util.*;
+
+public class FenwickRangeUpdate {
+    static long[] bit;
+    static int n;
+
+    static void update(int i, long value) {
+        while (i <= n) {
+            bit[i] += value;
+            i += i & -i;
+        }
+    }
+
+    static void rangeUpdate(int l, int r, long value) {
+        update(l, value);
+
+        if (r + 1 <= n)
+            update(r + 1, -value);
+    }
+
+    static long pointQuery(int i) {
+        long sum = 0;
+
+        while (i > 0) {
+            sum += bit[i];
+            i -= i & -i;
+        }
+
+        return sum;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        n = sc.nextInt();
+        bit = new long[n + 1];
+
+        for (int i = 1; i <= n; i++) {
+            long value = sc.nextLong();
+            rangeUpdate(i, i, value);
+        }
+
+        int q = sc.nextInt();
+
+        while (q-- > 0) {
+            int type = sc.nextInt();
+
+            if (type == 1) {
+                int l = sc.nextInt();
+                int r = sc.nextInt();
+                long value = sc.nextLong();
+
+                rangeUpdate(l, r, value);
+            } else {
+                int index = sc.nextInt();
+                System.out.println(pointQuery(index));
+            }
+        }
+    }
+}
