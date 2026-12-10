@@ -1,0 +1,31 @@
+import java.util.*;
+
+public class RangeAddition {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int q = sc.nextInt();
+
+        long[] diff = new long[n + 1];
+
+        for (int i = 0; i < q; i++) {
+            int left = sc.nextInt();
+            int right = sc.nextInt();
+            long value = sc.nextLong();
+
+            diff[left] += value;
+
+            if (right + 1 < n) {
+                diff[right + 1] -= value;
+            }
+        }
+
+        long current = 0;
+
+        for (int i = 0; i < n; i++) {
+            current += diff[i];
+            System.out.print(current + " ");
+        }
+    }
+}
