@@ -1,0 +1,113 @@
+import java.util.*;
+
+public class C491_MinCostMaxFlow {
+    static class Edge {
+        int to, rev, cap, cost;
+
+        Edge(int to, int rev, int cap, int cost) {
+            this.to = to;
+            this.rev = rev;
+            this.cap = cap;
+            this.cost = cost;
+        }
+    }
+
+    static List<Edge>[] graph;
+    static int n;
+
+    static void addEdge(int u, int v, int cap, int cost) {
+        Edge a = new Edge(v, graph[v].size(), cap, cost);
+        Edge b = new Edge(u, graph[u].size(), 0, -cost);
+
+        graph[u].add(a);
+        graph[v].add(b);
+    }
+
+    static long[] minCostMaxFlow(int source, int sink) {
+        long flow = 0;
+        long cost = 0;
+
+        while (true) {
+            long[] dist = new long[n];
+            Arrays.fill(dist, Long.MAX_VALUE / 4);
+
+            int[] pv = new int[n];
+            int[] pe = new int[n];
+
+            dist[source] = 0;
+
+            for (int i = 0; i < n - 1; i++) {
+                boolean changed = false;
+
+                for (int u = 0; u < n; u++) {
+                    if (dist[u] == Long.MAX_VALUE / 4) continue;
+
+                    for (int j = 0; j < graph[u].size(); j++) {
+                        Edge e = graph[u].get(j);
+
+                        if (e.cap > 0 &&
+                            dist[e.to] > dist[u] + e.cost) {
+
+                            dist[e.to] = dist[u] + e.cost;
+                            pv[e.to] = u;
+                            pe[e.to] = j;
+                            changed = true;
+                        }
+                    }
+                }
+
+                if (!changed) break;
+            }
+
+            if (dist[sink] == Long.MAX_VALUE / 4) break;
+
+            int add = Integer.MAX_VALUE;
+
+            for (int v = sink; v != source; v = pv[v]) {
+                add = Math.min(add, graph[pv[v]].get(pe[v]).cap);
+            }
+
+            for (int v = sink; v != source; v = pv[v]) {
+                Edge e = graph[pv[v]].get(pe[v]);
+
+                e.cap -= add;
+                graph[v].get(e.rev).cap += add;
+            }
+
+            flow += add;
+            cost += (long) add * dist[sink];
+        }
+
+        return new long[]{flow, cost};
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        n = sc.nextInt();
+        int m = sc.nextInt();
+
+        graph = new ArrayList[n];
+
+        for (int i = 0; i < n; i++) {
+            graph[i] = new ArrayList<>();
+        }
+
+        for (int i = 0; i < m; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+            int capacity = sc.nextInt();
+            int cost = sc.nextInt();
+
+            addEdge(u, v, capacity, cost);
+        }
+
+        int source = sc.nextInt();
+        int sink = sc.nextInt();
+
+        long[] result = minCostMaxFlow(source, sink);
+
+        System.out.println("Maximum Flow: " + result[0]);
+        System.out.println("Minimum Cost: " + result[1]);
+    }
+}
