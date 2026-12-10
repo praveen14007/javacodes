@@ -1,0 +1,60 @@
+import java.util.*;
+
+public class GrundyNumber {
+    static List<Integer>[] graph;
+    static int[] grundy;
+    static boolean[] visited;
+
+    static int dfs(int node) {
+        if (visited[node]) {
+            return grundy[node];
+        }
+
+        visited[node] = true;
+
+        Set<Integer> values = new HashSet<>();
+
+        for (int next : graph[node]) {
+            values.add(dfs(next));
+        }
+
+        int mex = 0;
+
+        while (values.contains(mex)) {
+            mex++;
+        }
+
+        grundy[node] = mex;
+
+        return mex;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int v = sc.nextInt();
+        int e = sc.nextInt();
+
+        graph = new ArrayList[v];
+
+        for (int i = 0; i < v; i++) {
+            graph[i] = new ArrayList<>();
+        }
+
+        for (int i = 0; i < e; i++) {
+            int u = sc.nextInt();
+            int w = sc.nextInt();
+
+            graph[u].add(w);
+        }
+
+        grundy = new int[v];
+        visited = new boolean[v];
+
+        for (int i = 0; i < v; i++) {
+            System.out.println(
+                "Vertex " + i + " : " + dfs(i)
+            );
+        }
+    }
+}
