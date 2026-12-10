@@ -1,0 +1,98 @@
+import java.util.*;
+
+public class C486_TwoSAT {
+    static List<Integer>[] graph, reverse;
+    static boolean[] visited;
+    static int[] component;
+    static List<Integer> order;
+
+    static void dfs1(int u) {
+        visited[u] = true;
+
+        for (int v : graph[u]) {
+            if (!visited[v]) dfs1(v);
+        }
+
+        order.add(u);
+    }
+
+    static void dfs2(int u, int c) {
+        component[u] = c;
+
+        for (int v : reverse[u]) {
+            if (component[v] == -1) {
+                dfs2(v, c);
+            }
+        }
+    }
+
+    static void addImplication(int a, int b) {
+        graph[a].add(b);
+        reverse[b].add(a);
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int m = sc.nextInt();
+
+        int nodes = 2 * n;
+
+        graph = new ArrayList[nodes];
+        reverse = new ArrayList[nodes];
+
+        for (int i = 0; i < nodes; i++) {
+            graph[i] = new ArrayList<>();
+            reverse[i] = new ArrayList<>();
+        }
+
+        for (int i = 0; i < m; i++) {
+            int a = sc.nextInt();
+            int b = sc.nextInt();
+
+            int x = Math.abs(a) - 1;
+            int y = Math.abs(b) - 1;
+
+            int A = 2 * x + (a < 0 ? 1 : 0);
+            int B = 2 * y + (b < 0 ? 1 : 0);
+
+            int notA = A ^ 1;
+            int notB = B ^ 1;
+
+            addImplication(notA, B);
+            addImplication(notB, A);
+        }
+
+        visited = new boolean[nodes];
+        order = new ArrayList<>();
+
+        for (int i = 0; i < nodes; i++) {
+            if (!visited[i]) dfs1(i);
+        }
+
+        component = new int[nodes];
+        Arrays.fill(component, -1);
+
+        Collections.reverse(order);
+
+        int c = 0;
+
+        for (int u : order) {
+            if (component[u] == -1) {
+                dfs2(u, c++);
+            }
+        }
+
+        boolean possible = true;
+
+        for (int i = 0; i < n; i++) {
+            if (component[2 * i] == component[2 * i + 1]) {
+                possible = false;
+                break;
+            }
+        }
+
+        System.out.println(possible ? "SATISFIABLE" : "UNSATISFIABLE");
+    }
+}
