@@ -1,0 +1,38 @@
+import java.util.*;
+
+public class MaximumPathSum {
+    static class Node {
+        int val;
+        Node left, right;
+
+        Node(int val) {
+            this.val = val;
+        }
+    }
+
+    static long answer = Long.MIN_VALUE;
+
+    static long maxGain(Node root) {
+        if (root == null) return 0;
+
+        long left = Math.max(0, maxGain(root.left));
+        long right = Math.max(0, maxGain(root.right));
+
+        answer = Math.max(answer, root.val + left + right);
+
+        return root.val + Math.max(left, right);
+    }
+
+    public static void main(String[] args) {
+        Node root = new Node(-10);
+
+        root.left = new Node(9);
+        root.right = new Node(20);
+        root.right.left = new Node(15);
+        root.right.right = new Node(7);
+
+        maxGain(root);
+
+        System.out.println(answer);
+    }
+}
