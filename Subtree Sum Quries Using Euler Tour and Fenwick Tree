@@ -1,0 +1,74 @@
+import java.util.*;
+
+public class C479_SubtreeSum {
+    static List<Integer>[] graph;
+    static int[] tin, tout;
+    static long[] bit, value;
+    static int timer;
+
+    static void update(int i, long x) {
+        while (i < bit.length) {
+            bit[i] += x;
+            i += i & -i;
+        }
+    }
+
+    static long query(int i) {
+        long sum = 0;
+
+        while (i > 0) {
+            sum += bit[i];
+            i -= i & -i;
+        }
+
+        return sum;
+    }
+
+    static void dfs(int u, int p) {
+        tin[u] = ++timer;
+        update(tin[u], value[u]);
+
+        for (int v : graph[u]) {
+            if (v != p) dfs(v, u);
+        }
+
+        tout[u] = timer;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+
+        graph = new ArrayList[n + 1];
+        tin = new int[n + 1];
+        tout = new int[n + 1];
+        value = new long[n + 1];
+        bit = new long[n + 2];
+
+        for (int i = 1; i <= n; i++) {
+            graph[i] = new ArrayList<>();
+            value[i] = sc.nextLong();
+        }
+
+        for (int i = 0; i < n - 1; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+
+            graph[u].add(v);
+            graph[v].add(u);
+        }
+
+        dfs(1, 0);
+
+        int q = sc.nextInt();
+
+        while (q-- > 0) {
+            int node = sc.nextInt();
+
+            System.out.println(
+                query(tout[node]) - query(tin[node] - 1)
+            );
+        }
+    }
+}
