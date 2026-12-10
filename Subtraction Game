@@ -1,0 +1,31 @@
+import java.util.Scanner;
+
+public class SubtractionGame {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int k = sc.nextInt();
+
+        int[] moves = new int[k];
+
+        for (int i = 0; i < k; i++) {
+            moves[i] = sc.nextInt();
+        }
+
+        boolean[] win = new boolean[n + 1];
+
+        for (int stones = 1; stones <= n; stones++) {
+            for (int move : moves) {
+                if (move <= stones && !win[stones - move]) {
+                    win[stones] = true;
+                    break;
+                }
+            }
+        }
+
+        System.out.println(
+            win[n] ? "First Player Wins" : "Second Player Wins"
+        );
+    }
+}
