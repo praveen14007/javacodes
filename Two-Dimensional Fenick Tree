@@ -1,0 +1,56 @@
+import java.util.*;
+
+public class TwoDFenwickTree {
+    static int[][] bit;
+    static int rows, cols;
+
+    static void update(int x, int y, int value) {
+        for (int i = x; i <= rows; i += i & -i) {
+            for (int j = y; j <= cols; j += j & -j) {
+                bit[i][j] += value;
+            }
+        }
+    }
+
+    static int query(int x, int y) {
+        int sum = 0;
+
+        for (int i = x; i > 0; i -= i & -i) {
+            for (int j = y; j > 0; j -= j & -j) {
+                sum += bit[i][j];
+            }
+        }
+
+        return sum;
+    }
+
+    static int rectangleSum(int x1, int y1, int x2, int y2) {
+        return query(x2, y2)
+             - query(x1 - 1, y2)
+             - query(x2, y1 - 1)
+             + query(x1 - 1, y1 - 1);
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        rows = sc.nextInt();
+        cols = sc.nextInt();
+
+        bit = new int[rows + 1][cols + 1];
+
+        for (int i = 1; i <= rows; i++) {
+            for (int j = 1; j <= cols; j++) {
+                int value = sc.nextInt();
+                update(i, j, value);
+            }
+        }
+
+        int x1 = sc.nextInt();
+        int y1 = sc.nextInt();
+        int x2 = sc.nextInt();
+        int y2 = sc.nextInt();
+
+        System.out.println(rectangleSum(x1, y1, x2, y2));
+    }
+}
