@@ -1,0 +1,66 @@
+import java.util.*;
+
+public class C498_GraphColoring {
+    static boolean[][] graph;
+    static int[] color;
+    static int n, m;
+
+    static boolean isSafe(int node, int c) {
+        for (int i = 0; i < n; i++) {
+            if (graph[node][i] && color[i] == c) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    static boolean solve(int node) {
+        if (node == n) return true;
+
+        for (int c = 1; c <= m; c++) {
+            if (isSafe(node, c)) {
+                color[node] = c;
+
+                if (solve(node + 1)) {
+                    return true;
+                }
+
+                color[node] = 0;
+            }
+        }
+
+        return false;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        n = sc.nextInt();
+        int e = sc.nextInt();
+        m = sc.nextInt();
+
+        graph = new boolean[n][n];
+        color = new int[n];
+
+        for (int i = 0; i < e; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+
+            graph[u][v] = true;
+            graph[v][u] = true;
+        }
+
+        if (solve(0)) {
+            System.out.println("Coloring Possible");
+
+            for (int i = 0; i < n; i++) {
+                System.out.println(
+                    "Vertex " + i + " -> Color " + color[i]
+                );
+            }
+        } else {
+            System.out.println("Coloring Not Possible");
+        }
+    }
+}
