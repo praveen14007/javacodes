@@ -1,0 +1,62 @@
+import java.util.*;
+
+public class VerticalOrderTraversal {
+    static class Node {
+        int val;
+        Node left, right;
+
+        Node(int val) {
+            this.val = val;
+        }
+    }
+
+    static class Position {
+        Node node;
+        int row, col;
+
+        Position(Node node, int row, int col) {
+            this.node = node;
+            this.row = row;
+            this.col = col;
+        }
+    }
+
+    public static void main(String[] args) {
+        Node root = new Node(3);
+
+        root.left = new Node(9);
+        root.right = new Node(20);
+        root.right.left = new Node(15);
+        root.right.right = new Node(7);
+
+        TreeMap<Integer, TreeMap<Integer, PriorityQueue<Integer>>> map =
+            new TreeMap<>();
+
+        Queue<Position> q = new ArrayDeque<>();
+        q.add(new Position(root, 0, 0));
+
+        while (!q.isEmpty()) {
+            Position p = q.poll();
+
+            map.putIfAbsent(p.col, new TreeMap<>());
+            map.get(p.col).putIfAbsent(p.row, new PriorityQueue<>());
+
+            map.get(p.col).get(p.row).add(p.node.val);
+
+            if (p.node.left != null)
+                q.add(new Position(p.node.left, p.row + 1, p.col - 1));
+
+            if (p.node.right != null)
+                q.add(new Position(p.node.right, p.row + 1, p.col + 1));
+        }
+
+        for (var column : map.values()) {
+            for (var values : column.values()) {
+                while (!values.isEmpty())
+                    System.out.print(values.poll() + " ");
+            }
+
+            System.out.println();
+        }
+    }
+}
