@@ -1,0 +1,52 @@
+import java.util.*;
+
+public class BSTIterator {
+    static class Node {
+        int val;
+        Node left, right;
+
+        Node(int val) {
+            this.val = val;
+        }
+    }
+
+    Stack<Node> stack = new Stack<>();
+
+    BSTIterator(Node root) {
+        pushLeft(root);
+    }
+
+    void pushLeft(Node node) {
+        while (node != null) {
+            stack.push(node);
+            node = node.left;
+        }
+    }
+
+    boolean hasNext() {
+        return !stack.isEmpty();
+    }
+
+    int next() {
+        Node node = stack.pop();
+
+        if (node.right != null)
+            pushLeft(node.right);
+
+        return node.val;
+    }
+
+    public static void main(String[] args) {
+        Node root = new Node(7);
+
+        root.left = new Node(3);
+        root.right = new Node(15);
+        root.right.left = new Node(9);
+        root.right.right = new Node(20);
+
+        BSTIterator iterator = new BSTIterator(root);
+
+        while (iterator.hasNext())
+            System.out.print(iterator.next() + " ");
+    }
+}
