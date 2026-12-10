@@ -1,0 +1,92 @@
+import java.util.*;
+
+public class MinimumCut {
+    static int[][] capacity;
+    static int n;
+
+    static boolean bfs(int s, int t, int[] parent) {
+        boolean[] visited = new boolean[n];
+        Queue<Integer> q = new ArrayDeque<>();
+
+        q.add(s);
+        visited[s] = true;
+        parent[s] = -1;
+
+        while (!q.isEmpty()) {
+            int u = q.poll();
+
+            for (int v = 0; v < n; v++) {
+                if (!visited[v] && capacity[u][v] > 0) {
+                    visited[v] = true;
+                    parent[v] = u;
+                    q.add(v);
+                }
+            }
+        }
+
+        return visited[t];
+    }
+
+    static void markReachable(int s, boolean[] visited) {
+        visited[s] = true;
+
+        for (int v = 0; v < n; v++) {
+            if (!visited[v] && capacity[s][v] > 0)
+                markReachable(v, visited);
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        n = sc.nextInt();
+        int m = sc.nextInt();
+
+        capacity = new int[n][n];
+        int[][] original = new int[n][n];
+
+        for (int i = 0; i < m; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+            int c = sc.nextInt();
+
+            capacity[u][v] += c;
+            original[u][v] += c;
+        }
+
+        int s = sc.nextInt();
+        int t = sc.nextInt();
+
+        int[] parent = new int[n];
+        long maxFlow = 0;
+
+        while (bfs(s, t, parent)) {
+            int flow = Integer.MAX_VALUE;
+
+            for (int v = t; v != s; v = parent[v])
+                flow = Math.min(flow, capacity[parent[v]][v]);
+
+            for (int v = t; v != s; v = parent[v]) {
+                int u = parent[v];
+
+                capacity[u][v] -= flow;
+                capacity[v][u] += flow;
+            }
+
+            maxFlow += flow;
+        }
+
+        boolean[] visited = new boolean[n];
+        markReachable(s, visited);
+
+        System.out.println("Maximum Flow: " + maxFlow);
+        System.out.println("Minimum Cut Edges:");
+
+        for (int u = 0; u < n; u++) {
+            for (int v = 0; v < n; v++) {
+                if (visited[u] && !visited[v] && original[u][v] > 0)
+                    System.out.println(u + " -> " + v);
+            }
+        }
+    }
+}
