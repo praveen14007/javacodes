@@ -1,0 +1,67 @@
+import java.util.*;
+
+public class NetworkConnectionOperations {
+    static int[] parent, size;
+
+    static int find(int x) {
+        if (parent[x] != x)
+            parent[x] = find(parent[x]);
+
+        return parent[x];
+    }
+
+    static boolean union(int a, int b) {
+        a = find(a);
+        b = find(b);
+
+        if (a == b) return false;
+
+        if (size[a] < size[b]) {
+            int temp = a;
+            a = b;
+            b = temp;
+        }
+
+        parent[b] = a;
+        size[a] += size[b];
+
+        return true;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int m = sc.nextInt();
+
+        parent = new int[n];
+        size = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            parent[i] = i;
+            size[i] = 1;
+        }
+
+        int redundant = 0;
+
+        for (int i = 0; i < m; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+
+            if (!union(u, v))
+                redundant++;
+        }
+
+        int components = 0;
+
+        for (int i = 0; i < n; i++)
+            if (find(i) == i)
+                components++;
+
+        int required = components - 1;
+
+        System.out.println(
+            redundant >= required ? required : -1
+        );
+    }
+}
