@@ -1,0 +1,47 @@
+import java.util.*;
+
+public class MeetInMiddleSubsetSum {
+    static void generate(long[] a, int start, int end,
+                         long sum, List<Long> result) {
+        if (start == end) {
+            result.add(sum);
+            return;
+        }
+
+        generate(a, start + 1, end, sum, result);
+        generate(a, start + 1, end, sum + a[start], result);
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        long target = sc.nextLong();
+
+        long[] a = new long[n];
+
+        for (int i = 0; i < n; i++)
+            a[i] = sc.nextLong();
+
+        int mid = n / 2;
+
+        List<Long> left = new ArrayList<>();
+        List<Long> right = new ArrayList<>();
+
+        generate(a, 0, mid, 0, left);
+        generate(a, mid, n, 0, right);
+
+        Set<Long> set = new HashSet<>(left);
+
+        boolean found = false;
+
+        for (long x : right) {
+            if (set.contains(target - x)) {
+                found = true;
+                break;
+            }
+        }
+
+        System.out.println(found ? "YES" : "NO");
+    }
+}
