@@ -1,0 +1,65 @@
+import java.math.BigInteger;
+import java.util.Scanner;
+
+public class MillerRabin {
+    static boolean isPrime(long value) {
+        if (value < 2) return false;
+
+        BigInteger n = BigInteger.valueOf(value);
+
+        int[] smallPrimes = {2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37};
+
+        for (int p : smallPrimes) {
+            if (value == p) return true;
+            if (value % p == 0) return false;
+        }
+
+        BigInteger d = n.subtract(BigInteger.ONE);
+        int s = 0;
+
+        while (!d.testBit(0)) {
+            d = d.shiftRight(1);
+            s++;
+        }
+
+        long[] bases = {
+            2L, 325L, 9375L, 28178L,
+            450775L, 9780504L, 1795265022L
+        };
+
+        for (long base : bases) {
+            BigInteger a = BigInteger.valueOf(base).mod(n);
+
+            if (a.equals(BigInteger.ZERO)) continue;
+
+            BigInteger x = a.modPow(d, n);
+
+            if (x.equals(BigInteger.ONE) ||
+                x.equals(n.subtract(BigInteger.ONE))) {
+                continue;
+            }
+
+            boolean passed = false;
+
+            for (int r = 1; r < s; r++) {
+                x = x.multiply(x).mod(n);
+
+                if (x.equals(n.subtract(BigInteger.ONE))) {
+                    passed = true;
+                    break;
+                }
+            }
+
+            if (!passed) return false;
+        }
+
+        return true;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        long n = sc.nextLong();
+
+        System.out.println(isPrime(n) ? "Prime" : "Not Prime");
+    }
+}
