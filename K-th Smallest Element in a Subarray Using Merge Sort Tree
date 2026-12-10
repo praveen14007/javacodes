@@ -1,0 +1,113 @@
+import java.util.*;
+
+public class MergeSortTreeKth {
+    static List<Integer>[] tree;
+    static int[] arr;
+    static int n;
+
+    static void build(int node, int start, int end) {
+        if (start == end) {
+            tree[node] = new ArrayList<>();
+            tree[node].add(arr[start]);
+            return;
+        }
+
+        int mid = (start + end) / 2;
+
+        build(node * 2, start, mid);
+        build(node * 2 + 1, mid + 1, end);
+
+        tree[node] = new ArrayList<>();
+
+        List<Integer> a = tree[node * 2];
+        List<Integer> b = tree[node * 2 + 1];
+
+        int i = 0, j = 0;
+
+        while (i < a.size() && j < b.size()) {
+            if (a.get(i) <= b.get(j)) {
+                tree[node].add(a.get(i++));
+            } else {
+                tree[node].add(b.get(j++));
+            }
+        }
+
+        while (i < a.size()) tree[node].add(a.get(i++));
+        while (j < b.size()) tree[node].add(b.get(j++));
+    }
+
+    static int count(int node, int start, int end,
+                     int left, int right, int value) {
+
+        if (right < start || end < left) return 0;
+
+        if (left <= start && end <= right) {
+            List<Integer> list = tree[node];
+
+            int low = 0, high = list.size();
+
+            while (low < high) {
+                int mid = (low + high) / 2;
+
+                if (list.get(mid) <= value) {
+                    low = mid + 1;
+                } else {
+                    high = mid;
+                }
+            }
+
+            return low;
+        }
+
+        int mid = (start + end) / 2;
+
+        return count(node * 2, start, mid,
+                     left, right, value)
+             + count(node * 2 + 1, mid + 1, end,
+                     left, right, value);
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        n = sc.nextInt();
+        arr = new int[n];
+
+        int min = Integer.MAX_VALUE;
+        int max = Integer.MIN_VALUE;
+
+        for (int i = 0; i < n; i++) {
+            arr[i] = sc.nextInt();
+            min = Math.min(min, arr[i]);
+            max = Math.max(max, arr[i]);
+        }
+
+        tree = new ArrayList[4 * n];
+
+        build(1, 0, n - 1);
+
+        int left = sc.nextInt();
+        int right = sc.nextInt();
+        int k = sc.nextInt();
+
+        if (left < 0 || right >= n || left > right ||
+            k < 1 || k > right - left + 1) {
+            System.out.println("Invalid query");
+            return;
+        }
+
+        int low = min, high = max;
+
+        while (low < high) {
+            int mid = low + (int) (((long) high - low) / 2);
+
+            if (count(1, 0, n - 1, left, right, mid) >= k) {
+                high = mid;
+            } else {
+                low = mid + 1;
+            }
+        }
+
+        System.out.println(low);
+    }
+}
