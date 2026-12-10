@@ -1,0 +1,108 @@
+import java.util.*;
+
+public class C488_DirectedEulerCircuit {
+    static List<Integer>[] graph;
+    static int[] index;
+
+    static List<Integer> findCircuit(int start) {
+        Stack<Integer> stack = new Stack<>();
+        List<Integer> path = new ArrayList<>();
+
+        stack.push(start);
+
+        while (!stack.isEmpty()) {
+            int u = stack.peek();
+
+            if (index[u] < graph[u].size()) {
+                stack.push(graph[u].get(index[u]++));
+            } else {
+                path.add(stack.pop());
+            }
+        }
+
+        Collections.reverse(path);
+        return path;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int m = sc.nextInt();
+
+        graph = new ArrayList[n + 1];
+        index = new int[n + 1];
+
+        int[] in = new int[n + 1];
+        int[] out = new int[n + 1];
+
+        List<Integer>[] undirected = new ArrayList[n + 1];
+
+        for (int i = 1; i <= n; i++) {
+            graph[i] = new ArrayList<>();
+            undirected[i] = new ArrayList<>();
+        }
+
+        for (int i = 0; i < m; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+
+            graph[u].add(v);
+            undirected[u].add(v);
+            undirected[v].add(u);
+
+            out[u]++;
+            in[v]++;
+        }
+
+        int start = -1;
+
+        for (int i = 1; i <= n; i++) {
+            if (in[i] != out[i]) {
+                System.out.println("Eulerian circuit does not exist");
+                return;
+            }
+
+            if (out[i] > 0 && start == -1) {
+                start = i;
+            }
+        }
+
+        if (start == -1) {
+            System.out.println("No edges");
+            return;
+        }
+
+        boolean[] visited = new boolean[n + 1];
+        Queue<Integer> queue = new LinkedList<>();
+
+        queue.add(start);
+        visited[start] = true;
+
+        while (!queue.isEmpty()) {
+            int u = queue.poll();
+
+            for (int v : undirected[u]) {
+                if (!visited[v]) {
+                    visited[v] = true;
+                    queue.add(v);
+                }
+            }
+        }
+
+        for (int i = 1; i <= n; i++) {
+            if (in[i] + out[i] > 0 && !visited[i]) {
+                System.out.println("Graph is disconnected");
+                return;
+            }
+        }
+
+        List<Integer> path = findCircuit(start);
+
+        if (path.size() != m + 1) {
+            System.out.println("Eulerian circuit does not exist");
+        } else {
+            System.out.println(path);
+        }
+    }
+}
