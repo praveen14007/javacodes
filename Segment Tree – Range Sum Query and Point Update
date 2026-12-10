@@ -1,0 +1,79 @@
+import java.util.*;
+
+public class SegmentTreeRangeSum {
+    static int[] tree;
+    static int n;
+
+    static void build(int[] a, int node, int start, int end) {
+        if (start == end) {
+            tree[node] = a[start];
+            return;
+        }
+
+        int mid = (start + end) / 2;
+        build(a, node * 2, start, mid);
+        build(a, node * 2 + 1, mid + 1, end);
+
+        tree[node] = tree[node * 2] + tree[node * 2 + 1];
+    }
+
+    static void update(int node, int start, int end,
+                       int index, int value) {
+        if (start == end) {
+            tree[node] = value;
+            return;
+        }
+
+        int mid = (start + end) / 2;
+
+        if (index <= mid)
+            update(node * 2, start, mid, index, value);
+        else
+            update(node * 2 + 1, mid + 1, end, index, value);
+
+        tree[node] = tree[node * 2] + tree[node * 2 + 1];
+    }
+
+    static int query(int node, int start, int end,
+                     int left, int right) {
+        if (right < start || end < left)
+            return 0;
+
+        if (left <= start && end <= right)
+            return tree[node];
+
+        int mid = (start + end) / 2;
+
+        return query(node * 2, start, mid, left, right)
+             + query(node * 2 + 1, mid + 1, end, left, right);
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        n = sc.nextInt();
+        int[] a = new int[n];
+
+        for (int i = 0; i < n; i++)
+            a[i] = sc.nextInt();
+
+        tree = new int[4 * n];
+        build(a, 1, 0, n - 1);
+
+        int q = sc.nextInt();
+
+        while (q-- > 0) {
+            int type = sc.nextInt();
+
+            if (type == 1) {
+                int index = sc.nextInt();
+                int value = sc.nextInt();
+                update(1, 0, n - 1, index, value);
+            } else {
+                int l = sc.nextInt();
+                int r = sc.nextInt();
+                System.out.println(query(1, 0, n - 1, l, r));
+            }
+        }
+    }
+}
