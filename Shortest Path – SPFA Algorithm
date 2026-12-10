@@ -1,0 +1,79 @@
+import java.util.*;
+
+public class SPFAShortestPath {
+    static class Edge {
+        int to, weight;
+
+        Edge(int to, int weight) {
+            this.to = to;
+            this.weight = weight;
+        }
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int m = sc.nextInt();
+        int source = sc.nextInt();
+
+        List<Edge>[] graph = new ArrayList[n];
+
+        for (int i = 0; i < n; i++)
+            graph[i] = new ArrayList<>();
+
+        for (int i = 0; i < m; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+            int w = sc.nextInt();
+
+            graph[u].add(new Edge(v, w));
+        }
+
+        long[] dist = new long[n];
+        int[] count = new int[n];
+        boolean[] inQueue = new boolean[n];
+
+        Arrays.fill(dist, Long.MAX_VALUE / 4);
+
+        Queue<Integer> q = new ArrayDeque<>();
+
+        dist[source] = 0;
+        q.add(source);
+        inQueue[source] = true;
+
+        boolean negativeCycle = false;
+
+        while (!q.isEmpty() && !negativeCycle) {
+            int u = q.poll();
+            inQueue[u] = false;
+
+            for (Edge e : graph[u]) {
+                if (dist[u] + e.weight < dist[e.to]) {
+                    dist[e.to] = dist[u] + e.weight;
+
+                    if (!inQueue[e.to]) {
+                        q.add(e.to);
+                        inQueue[e.to] = true;
+
+                        count[e.to]++;
+
+                        if (count[e.to] >= n) {
+                            negativeCycle = true;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+
+        if (negativeCycle) {
+            System.out.println("Negative cycle detected");
+        } else {
+            for (long d : dist)
+                System.out.print(
+                    (d >= Long.MAX_VALUE / 8 ? "INF" : d) + " "
+                );
+        }
+    }
+}
