@@ -1,0 +1,34 @@
+import java.math.BigInteger;
+import java.util.Scanner;
+
+public class ChineseRemainderTheorem {
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+
+        BigInteger x = BigInteger.ZERO;
+        BigInteger product = BigInteger.ONE;
+
+        for (int i = 0; i < n; i++) {
+            BigInteger remainder = sc.nextBigInteger();
+            BigInteger mod = sc.nextBigInteger();
+
+            if (mod.signum() <= 0 ||
+                !product.gcd(mod).equals(BigInteger.ONE)) {
+                System.out.println("Moduli must be pairwise coprime.");
+                return;
+            }
+
+            BigInteger t = remainder.subtract(x)
+                    .multiply(product.modInverse(mod))
+                    .mod(mod);
+
+            x = x.add(product.multiply(t));
+            product = product.multiply(mod);
+            x = x.mod(product);
+        }
+
+        System.out.println("Smallest non-negative solution: " + x);
+    }
+}
