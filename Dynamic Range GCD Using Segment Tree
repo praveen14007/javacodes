@@ -1,0 +1,92 @@
+import java.util.*;
+
+public class DynamicRangeGCD {
+    static int[] tree;
+
+    static int gcd(int a, int b) {
+        while (b != 0) {
+            int temp = b;
+            b = a % b;
+            a = temp;
+        }
+
+        return Math.abs(a);
+    }
+
+    static void build(int[] a, int node, int l, int r) {
+        if (l == r) {
+            tree[node] = Math.abs(a[l]);
+            return;
+        }
+
+        int mid = (l + r) / 2;
+
+        build(a, node * 2, l, mid);
+        build(a, node * 2 + 1, mid + 1, r);
+
+        tree[node] = gcd(tree[node * 2],
+                         tree[node * 2 + 1]);
+    }
+
+    static void update(int node, int l, int r,
+                       int index, int value) {
+
+        if (l == r) {
+            tree[node] = Math.abs(value);
+            return;
+        }
+
+        int mid = (l + r) / 2;
+
+        if (index <= mid) {
+            update(node * 2, l, mid, index, value);
+        } else {
+            update(node * 2 + 1, mid + 1, r, index, value);
+        }
+
+        tree[node] = gcd(tree[node * 2],
+                         tree[node * 2 + 1]);
+    }
+
+    static int query(int node, int l, int r,
+                     int ql, int qr) {
+
+        if (qr < l || r < ql) return 0;
+
+        if (ql <= l && r <= qr) {
+            return tree[node];
+        }
+
+        int mid = (l + r) / 2;
+
+        return gcd(
+            query(node * 2, l, mid, ql, qr),
+            query(node * 2 + 1, mid + 1, r, ql, qr)
+        );
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int[] a = new int[n];
+
+        for (int i = 0; i < n; i++) {
+            a[i] = sc.nextInt();
+        }
+
+        tree = new int[4 * n];
+
+        build(a, 1, 0, n - 1);
+
+        int index = sc.nextInt();
+        int value = sc.nextInt();
+
+        update(1, 0, n - 1, index, value);
+
+        int left = sc.nextInt();
+        int right = sc.nextInt();
+
+        System.out.println(query(1, 0, n - 1, left, right));
+    }
+}
