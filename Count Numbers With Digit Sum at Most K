@@ -1,0 +1,38 @@
+import java.util.*;
+
+public class C501_DigitSumDP {
+    static String s;
+    static long[][][] dp;
+
+    static long solve(int pos, int sum, int tight, int k) {
+        if (sum > k) return 0;
+        if (pos == s.length()) return 1;
+
+        if (dp[pos][sum][tight] != -1)
+            return dp[pos][sum][tight];
+
+        int limit = tight == 1 ? s.charAt(pos) - '0' : 9;
+        long ans = 0;
+
+        for (int d = 0; d <= limit; d++) {
+            ans += solve(pos + 1, sum + d,
+                    tight == 1 && d == limit ? 1 : 0, k);
+        }
+
+        return dp[pos][sum][tight] = ans;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+        s = sc.next();
+        int k = sc.nextInt();
+
+        dp = new long[s.length()][k + 1][2];
+
+        for (long[][] a : dp)
+            for (long[] b : a)
+                Arrays.fill(b, -1);
+
+        System.out.println(solve(0, 0, 1, k));
+    }
+}
