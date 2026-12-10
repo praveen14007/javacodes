@@ -1,0 +1,37 @@
+import java.util.*;
+
+public class ExtendedEuclidean {
+    static long[] extendedGCD(long a, long b) {
+        if (b == 0)
+            return new long[]{a, 1, 0};
+
+        long[] result = extendedGCD(b, a % b);
+
+        long gcd = result[0];
+        long x1 = result[1];
+        long y1 = result[2];
+
+        long x = y1;
+        long y = x1 - (a / b) * y1;
+
+        return new long[]{gcd, x, y};
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        long a = sc.nextLong();
+        long b = sc.nextLong();
+
+        long[] result = extendedGCD(a, b);
+
+        System.out.println("GCD: " + result[0]);
+        System.out.println("x: " + result[1]);
+        System.out.println("y: " + result[2]);
+
+        System.out.println(
+            "Verification: " +
+            (a * result[1] + b * result[2])
+        );
+    }
+}
