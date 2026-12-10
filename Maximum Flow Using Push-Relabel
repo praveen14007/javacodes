@@ -1,0 +1,113 @@
+import java.util.*;
+
+public class C492_PushRelabel {
+    static int n;
+    static long[][] capacity, flow;
+    static int[] height, current;
+    static long[] excess;
+
+    static void push(int u, int v) {
+        long amount = Math.min(
+            excess[u],
+            capacity[u][v] - flow[u][v]
+        );
+
+        if (amount <= 0) return;
+
+        flow[u][v] += amount;
+        flow[v][u] -= amount;
+
+        excess[u] -= amount;
+        excess[v] += amount;
+    }
+
+    static void relabel(int u) {
+        int minHeight = Integer.MAX_VALUE;
+
+        for (int v = 0; v < n; v++) {
+            if (capacity[u][v] - flow[u][v] > 0) {
+                minHeight = Math.min(minHeight, height[v]);
+            }
+        }
+
+        if (minHeight != Integer.MAX_VALUE) {
+            height[u] = minHeight + 1;
+        }
+    }
+
+    static void discharge(int u) {
+        while (excess[u] > 0) {
+            if (current[u] == n) {
+                relabel(u);
+                current[u] = 0;
+            } else {
+                int v = current[u];
+
+                if (capacity[u][v] - flow[u][v] > 0 &&
+                    height[u] == height[v] + 1) {
+                    push(u, v);
+                } else {
+                    current[u]++;
+                }
+            }
+        }
+    }
+
+    static long maxFlow(int source, int sink) {
+        height[source] = n;
+
+        for (int v = 0; v < n; v++) {
+            if (capacity[source][v] > 0) {
+                long amount = capacity[source][v];
+
+                flow[source][v] += amount;
+                flow[v][source] -= amount;
+
+                excess[source] -= amount;
+                excess[v] += amount;
+            }
+        }
+
+        while (true) {
+            boolean changed = false;
+
+            for (int u = 0; u < n; u++) {
+                if (u != source && u != sink && excess[u] > 0) {
+                    discharge(u);
+                    changed = true;
+                }
+            }
+
+            if (!changed) break;
+        }
+
+        return excess[sink];
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        n = sc.nextInt();
+        int m = sc.nextInt();
+
+        capacity = new long[n][n];
+        flow = new long[n][n];
+
+        height = new int[n];
+        current = new int[n];
+        excess = new long[n];
+
+        for (int i = 0; i < m; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+            long c = sc.nextLong();
+
+            capacity[u][v] += c;
+        }
+
+        int source = sc.nextInt();
+        int sink = sc.nextInt();
+
+        System.out.println(maxFlow(source, sink));
+    }
+}
