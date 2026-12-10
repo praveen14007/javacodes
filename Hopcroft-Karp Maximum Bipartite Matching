@@ -1,0 +1,87 @@
+import java.util.*;
+
+public class HopcroftKarp {
+    static List<Integer>[] graph;
+    static int[] pairU, pairV, dist;
+    static int NIL = 0;
+    static int INF = Integer.MAX_VALUE;
+
+    static boolean bfs(int n) {
+        Queue<Integer> q = new ArrayDeque<>();
+
+        for (int u = 1; u <= n; u++) {
+            if (pairU[u] == NIL) {
+                dist[u] = 0;
+                q.add(u);
+            } else {
+                dist[u] = INF;
+            }
+        }
+
+        dist[NIL] = INF;
+
+        while (!q.isEmpty()) {
+            int u = q.poll();
+
+            if (dist[u] < dist[NIL]) {
+                for (int v : graph[u]) {
+                    if (dist[pairV[v]] == INF) {
+                        dist[pairV[v]] = dist[u] + 1;
+                        q.add(pairV[v]);
+                    }
+                }
+            }
+        }
+
+        return dist[NIL] != INF;
+    }
+
+    static boolean dfs(int u) {
+        if (u == NIL) return true;
+
+        for (int v : graph[u]) {
+            if (dist[pairV[v]] == dist[u] + 1 && dfs(pairV[v])) {
+                pairV[v] = u;
+                pairU[u] = v;
+                return true;
+            }
+        }
+
+        dist[u] = INF;
+        return false;
+    }
+
+    public static void main(String[] args) {
+        Scanner sc = new Scanner(System.in);
+
+        int n = sc.nextInt();
+        int m = sc.nextInt();
+        int e = sc.nextInt();
+
+        graph = new ArrayList[n + 1];
+
+        for (int i = 0; i <= n; i++)
+            graph[i] = new ArrayList<>();
+
+        for (int i = 0; i < e; i++) {
+            int u = sc.nextInt();
+            int v = sc.nextInt();
+            graph[u].add(v);
+        }
+
+        pairU = new int[n + 1];
+        pairV = new int[m + 1];
+        dist = new int[n + 1];
+
+        int matching = 0;
+
+        while (bfs(n)) {
+            for (int u = 1; u <= n; u++) {
+                if (pairU[u] == NIL && dfs(u))
+                    matching++;
+            }
+        }
+
+        System.out.println("Maximum Matching: " + matching);
+    }
+}
